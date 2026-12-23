@@ -20,6 +20,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <!-- JSZip for Batch ZIP Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- jsPDF for Batch PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <style>
         body {
@@ -236,6 +238,78 @@
             box-shadow: inset 0 0 0 6px #facc15, inset 0 0 0 12px #f43f5e;
         }
 
+        /* New Custom Designed Templates */
+        .tpl-ornate-gold {
+            background-color: #faf8f5;
+            background-image:
+                radial-gradient(circle at 0 0, #d4af37 0%, #f3e5ab 18%, transparent 28%),
+                radial-gradient(circle at 100% 0, #d4af37 0%, #f3e5ab 18%, transparent 28%),
+                radial-gradient(circle at 0 100%, #d4af37 0%, #f3e5ab 18%, transparent 28%),
+                radial-gradient(circle at 100% 100%, #d4af37 0%, #f3e5ab 18%, transparent 28%);
+            box-shadow: inset 0 0 0 38px transparent, inset 0 0 0 40px #d4af37;
+        }
+        .tpl-burgundy-geo {
+            background:
+                linear-gradient(135deg, #520418 0%, #520418 14%, #f5c84c 14%, #f5c84c 15.2%, transparent 15.2%),
+                linear-gradient(315deg, #520418 0%, #520418 14%, #f5c84c 14%, #f5c84c 15.2%, transparent 15.2%),
+                #ffffff;
+        }
+        .tpl-teal-gold-wave {
+            background:
+                radial-gradient(ellipse at 0% 0%, #c89d54 0%, #0f6b7d 22%, transparent 32%),
+                radial-gradient(ellipse at 100% 100%, #c89d54 0%, #0f6b7d 22%, transparent 32%),
+                radial-gradient(circle at 50% 88%, #d4af37 0%, #f3e5ab 5.5%, #b88a2d 6.5%, transparent 7%),
+                #ffffff;
+        }
+        .tpl-purple-royal-ribbon {
+            background:
+                linear-gradient(225deg, #1b1464 0%, #1b1464 11%, #e8c39e 11%, #e8c39e 14%, #5b1a7a 14%, #5b1a7a 24%, transparent 24%),
+                linear-gradient(315deg, #1b1464 0%, #1b1464 11%, #e8c39e 11%, #e8c39e 14%, #8b2082 14%, #8b2082 22%, transparent 22%),
+                #ffffff;
+        }
+        .tpl-navy-gold-diamonds {
+            background:
+                linear-gradient(135deg, #0f172a 0%, #0f172a 11%, transparent 11%),
+                linear-gradient(225deg, #facc15 0%, #facc15 11%, transparent 11%),
+                linear-gradient(45deg, #facc15 0%, #facc15 11%, transparent 11%),
+                linear-gradient(315deg, #0f172a 0%, #0f172a 11%, transparent 11%),
+                radial-gradient(circle at 50% 84%, #facc15 0%, #eab308 5.5%, transparent 6.2%),
+                #f8fafc;
+        }
+        .tpl-navy-diagonal-seal {
+            background:
+                linear-gradient(160deg, #03045e 0%, #03045e 14%, #d4af37 14%, #d4af37 16%, transparent 16%),
+                radial-gradient(circle at 16% 24%, #facc15 0%, #d4af37 7%, transparent 7.5%),
+                linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+        }
+        .tpl-classic-navy-corner {
+            background:
+                linear-gradient(135deg, #0a0f3c 0%, #0a0f3c 13%, #eab308 13%, #eab308 13.8%, transparent 13.8%),
+                linear-gradient(315deg, #0a0f3c 0%, #0a0f3c 13%, #eab308 13%, #eab308 13.8%, transparent 13.8%),
+                radial-gradient(circle at 8% 15%, #0a0f3c 0%, #0a0f3c 4.5%, #eab308 4.8%, #eab308 5.4%, transparent 5.6%),
+                #ffffff;
+        }
+        .tpl-geometric-teal {
+            background: #ffffff;
+            border: 18px solid #5f8d8b;
+            box-shadow: inset 0 0 0 8px #d1d5db, inset 0 0 0 12px #e5e7eb;
+        }
+        .tpl-luxury-black-gold {
+            background:
+                radial-gradient(circle at 100% 0%, #000000 0%, #000000 17%, #cbd5e1 17.5%, transparent 18.2%),
+                radial-gradient(circle at 0% 100%, #000000 0%, #000000 17%, #cbd5e1 17.5%, transparent 18.2%),
+                #ffffff;
+            box-shadow: inset 0 0 0 28px transparent, inset 0 0 0 36px #eab308, inset 0 0 0 40px #ffffff, inset 0 0 0 43px #d4af37;
+        }
+        .tpl-navy-gold-wave {
+            background:
+                radial-gradient(ellipse at 0% 0%, #fde047 0%, #fde047 13%, #172554 13.5%, #172554 21%, transparent 21.5%),
+                radial-gradient(ellipse at 100% 100%, #fde047 0%, #fde047 13%, #172554 13.5%, #172554 21%, transparent 21.5%),
+                radial-gradient(circle at 12% 22%, #f59e0b 0%, #fde047 4.8%, #b45309 5.5%, transparent 6%),
+                #ffffff;
+            border: 16px solid #172554;
+        }
+
         /* Print Styles */
         @media print {
             @page {
@@ -408,6 +482,77 @@
                                     <span class="text-xs font-bold text-blue-900">ألوان مبهجة للطلاب والأطفال</span>
                                 </div>
                                 <p class="text-xs font-bold text-slate-700 px-1 pb-1">قالب الطلاب المبهج</p>
+                            </button>
+
+                            <!-- 10 New Added Templates -->
+                            <button onclick="setTemplate('tpl-ornate-gold')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-amber-500 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-16 rounded-lg tpl-ornate-gold border border-slate-200 mb-1.5 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-amber-900">زخرفي ذهبي</span>
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-700 px-1 pb-1">إطار ذهبي مزخرف</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-burgundy-geo')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-rose-900 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-16 rounded-lg tpl-burgundy-geo border border-slate-200 mb-1.5 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-rose-950">عنابي ذهبي</span>
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-700 px-1 pb-1">عنابي هندسي فاخر</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-teal-gold-wave')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-teal-600 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-16 rounded-lg tpl-teal-gold-wave border border-slate-200 mb-1.5 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-teal-900">موجي ذهبي</span>
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-700 px-1 pb-1">تدرج أزرق وذهبي</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-purple-royal-ribbon')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-purple-700 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-16 rounded-lg tpl-purple-royal-ribbon border border-slate-200 mb-1.5 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-purple-950">ملكي بنفسجي</span>
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-700 px-1 pb-1">أشرطة بنفسجية ملكية</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-navy-gold-diamonds')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-yellow-500 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-16 rounded-lg tpl-navy-gold-diamonds border border-slate-200 mb-1.5 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-slate-900">معينات ذهبية</span>
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-700 px-1 pb-1">كحلي وأصفر هندسي</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-navy-diagonal-seal')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-blue-900 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-16 rounded-lg tpl-navy-diagonal-seal border border-slate-200 mb-1.5 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-blue-950">شريط مائل</span>
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-700 px-1 pb-1">كحلي بختم ذهبي</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-classic-navy-corner')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-indigo-900 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-16 rounded-lg tpl-classic-navy-corner border border-slate-200 mb-1.5 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-indigo-950">زوايا كلاسيكية</span>
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-700 px-1 pb-1">زوايا كحلي وذهبي</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-geometric-teal')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-teal-700 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-16 rounded-lg tpl-geometric-teal border-4 mb-1.5 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-teal-900">هندسي تركوازي</span>
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-700 px-1 pb-1">إطار تركوازي هندسي</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-luxury-black-gold')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-slate-900 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-16 rounded-lg tpl-luxury-black-gold border border-slate-200 mb-1.5 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-slate-900">أسود وذهبي</span>
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-700 px-1 pb-1">فخامة الأسود والذهبي</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-navy-gold-wave')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-blue-900 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-16 rounded-lg tpl-navy-gold-wave border-4 mb-1.5 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-blue-950">موج كحلي</span>
+                                </div>
+                                <p class="text-[11px] font-bold text-slate-700 px-1 pb-1">كحلي بموج ذهبي</p>
                             </button>
                         </div>
                     </div>
@@ -706,6 +851,10 @@
                         <button onclick="downloadAllBatchZIP()" id="btn-download-all-zip" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow transition">
                             <i class="fa-solid fa-file-zipper text-amber-400"></i>
                             تحميل جميع الشهادات (ملف ZIP)
+                        </button>
+                        <button onclick="downloadAllBatchPDF()" id="btn-download-all-pdf" class="w-full py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow transition">
+                            <i class="fa-solid fa-file-pdf text-white"></i>
+                            تحميل جميع الشهادات (ملف PDF واحد)
                         </button>
                         <div id="batch-progress-container" class="hidden space-y-1.5 pt-1">
                             <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
@@ -1686,6 +1835,105 @@
                 }
                 btn.disabled = false;
                 btn.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
+        }
+
+        async function downloadAllBatchPDF() {
+            if (batchNames.length === 0) {
+                showToast('الرجاء تجهيز قائمة الأسماء أولاً');
+                return;
+            }
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('مكتبة PDF غير محملة، تأكد من الاتصال بالإنترنت');
+                return;
+            }
+
+            deselectAll();
+            const btnPdf = document.getElementById('btn-download-all-pdf');
+            const btnZip = document.getElementById('btn-download-all-zip');
+            const progressContainer = document.getElementById('batch-progress-container');
+            const progressBar = document.getElementById('batch-progress-bar');
+            const progressText = document.getElementById('batch-progress-text');
+            const progressPercent = document.getElementById('batch-progress-percent');
+
+            const recipientEl = document.querySelector('[data-role="recipient-name"] .element-content');
+            const originalName = recipientEl ? recipientEl.innerText : '';
+            const originalTransform = canvas.style.transform;
+
+            btnPdf.disabled = true;
+            btnPdf.classList.add('opacity-60', 'cursor-not-allowed');
+            if (btnZip) {
+                btnZip.disabled = true;
+                btnZip.classList.add('opacity-60', 'cursor-not-allowed');
+            }
+            progressContainer.classList.remove('hidden');
+            canvas.style.transform = 'scale(1)';
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                const total = batchNames.length;
+
+                for (let i = 0; i < total; i++) {
+                    const name = batchNames[i];
+                    if (recipientEl) {
+                        recipientEl.innerText = name;
+                    }
+                    document.getElementById('batch-current-name').innerText = name;
+                    document.getElementById('batch-counter').innerText = `${i + 1} / ${total}`;
+
+                    const pct = Math.round((i / total) * 100);
+                    progressText.innerText = `جاري تجهيز صفحة (${i + 1} من ${total}): ${name}`;
+                    progressPercent.innerText = pct + '%';
+                    progressBar.style.width = pct + '%';
+
+                    await new Promise(r => setTimeout(r, 60));
+
+                    const capturedCanvas = await html2canvas(canvas, {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff'
+                    });
+
+                    const imgData = capturedCanvas.toDataURL('image/jpeg', 0.95);
+                    if (i > 0) {
+                        pdf.addPage();
+                    }
+                    pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+                }
+
+                progressText.innerText = 'جاري حفظ ملف PDF...';
+                progressPercent.innerText = '99%';
+                progressBar.style.width = '99%';
+
+                pdf.save(`جميع_الشهادات_${total}_اسم.pdf`);
+
+                progressText.innerText = `تم تجهيز وتحميل ملف PDF (${total} شهادة) بنجاح!`;
+                progressPercent.innerText = '100%';
+                progressBar.style.width = '100%';
+                showToast(`تم تحميل ملف PDF يحتوي على ${total} شهادة بنجاح!`);
+            } catch (err) {
+                console.error(err);
+                showToast('حدث خطأ أثناء إنشاء ملف PDF');
+            } finally {
+                canvas.style.transform = originalTransform;
+                if (recipientEl && originalName) {
+                    recipientEl.innerText = batchNames[batchIndex] || originalName;
+                }
+                btnPdf.disabled = false;
+                btnPdf.classList.remove('opacity-60', 'cursor-not-allowed');
+                if (btnZip) {
+                    btnZip.disabled = false;
+                    btnZip.classList.remove('opacity-60', 'cursor-not-allowed');
+                }
             }
         }
 
