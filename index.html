@@ -11,20 +11,51 @@
     <!-- Google Fonts (Arabic Professional Fonts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;600;700&family=Reem+Kufi:wght@400;600;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;600;700&family=Reem+Kufi:wght@400;600;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <!-- html2canvas for High-Res PNG Export -->
+
+    <!-- html2canvas for PNG Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
-        :root {
-            --font-cairo: 'Cairo', sans-serif;
-            --font-tajawal: 'Tajawal', sans-serif;
-            --font-amiri: 'Amiri', serif;
-            --font-ruqaa: 'Aref Ruqaa', serif;
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f1f5f9;
+            overflow: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Certificate Canvas Wrapper (A4 Landscape: 1123x794 px approx ratio 1.414) */
+        #certificate-canvas {
+            width: 1123px;
+            height: 794px;
+            min-width: 1123px;
+            min-height: 794px;
+            flex-shrink: 0;
+            position: relative;
+            background-color: #ffffff;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform-origin: center center;
+            user-select: none;
+            box-sizing: border-box;
         }
 
         body {
@@ -969,16 +1000,16 @@
             document.querySelectorAll('.canvas-element.text-el').forEach(el => el.remove());
 
             // Create standard certificate layout
-            createTextEl(data.org, { top: 65, left: 410, width: 300, fontSize: '18px', fontWeight: 'bold', color: '#334155', fontFamily: "'Tajawal', sans-serif", textAlign: 'center', lineHeight: '1.5' });
-            createTextEl(data.title, { top: 150, left: 260, width: 600, fontSize: '58px', fontWeight: 'bold', color: '#b45309', fontFamily: "'Aref Ruqaa', serif", textAlign: 'center' });
-            createTextEl(data.subtitle, { top: 265, left: 260, width: 600, fontSize: '22px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Cairo', sans-serif", textAlign: 'center' });
+            createTextEl(data.org, { top: 65, left: 361, width: 400, fontSize: '20px', fontWeight: 'bold', color: '#334155', fontFamily: "'Tajawal', sans-serif", textAlign: 'center', lineHeight: '1.6' });
+            createTextEl(data.title, { top: 155, left: 261, width: 600, fontSize: '58px', fontWeight: 'bold', color: '#b45309', fontFamily: "'Aref Ruqaa', serif", textAlign: 'center' });
+            createTextEl(data.subtitle, { top: 265, left: 261, width: 600, fontSize: '22px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Cairo', sans-serif", textAlign: 'center' });
             
-            const nameEl = createTextEl(data.name, { top: 325, left: 210, width: 700, fontSize: '46px', fontWeight: 'bold', color: '#0f172a', fontFamily: "'Amiri', serif", textAlign: 'center' });
+            const nameEl = createTextEl(data.name, { top: 325, left: 211, width: 700, fontSize: '46px', fontWeight: 'bold', color: '#0f172a', fontFamily: "'Amiri', serif", textAlign: 'center' });
             nameEl.dataset.role = 'recipient-name';
 
-            createTextEl(data.body, { top: 430, left: 160, width: 800, fontSize: '23px', fontWeight: 'normal', color: '#334155', fontFamily: "'Tajawal', sans-serif", textAlign: 'center', lineHeight: '1.8' });
-            createTextEl(data.date, { top: 615, left: 120, width: 280, fontSize: '18px', fontWeight: 'bold', color: '#475569', fontFamily: "'Cairo', sans-serif", textAlign: 'center' });
-            createTextEl(data.signerTitle + '\n' + data.signerName, { top: 605, left: 720, width: 280, fontSize: '19px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Cairo', sans-serif", textAlign: 'center', lineHeight: '1.8' });
+            createTextEl(data.body, { top: 425, left: 161, width: 800, fontSize: '22px', fontWeight: 'normal', color: '#334155', fontFamily: "'Tajawal', sans-serif", textAlign: 'center', lineHeight: '1.8' });
+            createTextEl(data.date, { top: 615, left: 110, width: 300, fontSize: '18px', fontWeight: 'bold', color: '#475569', fontFamily: "'Cairo', sans-serif", textAlign: 'center' });
+            createTextEl(data.signerTitle + '\n' + data.signerName, { top: 600, left: 710, width: 300, fontSize: '19px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Cairo', sans-serif", textAlign: 'center', lineHeight: '1.7' });
 
             deselectAll();
             renderLayersList();
