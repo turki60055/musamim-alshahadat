@@ -22,6 +22,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <!-- jsPDF for Batch PDF Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- SheetJS (XLSX) for Excel/CSV Import -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <style>
         body {
@@ -822,7 +824,18 @@
                 <!-- TAB 5: BATCH GENERATION -->
                 <div id="panel-batch" class="tab-panel hidden space-y-4">
                     <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] leading-relaxed">
-                        <strong>وضع الإصدار الجماعي:</strong> الصق قائمة الأسماء (اسم في كل سطر)، ثم تنقل بينها بنقرة واحدة لتحميل الشهادة لكل اسم بسرعة فائقة!
+                        <strong>وضع الإصدار الجماعي:</strong> الصق قائمة الأسماء (اسم في كل سطر)، أو استوردها مباشرة من ملف <strong>Excel / CSV</strong> لتوليد جميع الشهادات دفعة واحدة!
+                    </div>
+
+                    <!-- Excel / CSV Import Box -->
+                    <div class="p-3 rounded-xl bg-blue-50/70 border border-dashed border-blue-300 text-center space-y-2">
+                        <p class="text-[11px] font-bold text-slate-700">استيراد الأسماء من ملف Excel أو CSV</p>
+                        <label class="inline-flex items-center justify-center gap-2 w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg cursor-pointer transition shadow-sm">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>اختر ملف Excel / CSV</span>
+                            <input type="file" id="import-excel-input" accept=".xlsx,.xls,.csv,.txt" class="hidden" onchange="handleExcelImport(event)">
+                        </label>
+                        <p class="text-[10px] text-slate-500">يتم قراءة أول عمود من الملف تلقائياً وتجهيز الأسماء فوراً</p>
                     </div>
 
                     <div>
@@ -1716,6 +1729,74 @@
         }
 
         // --- Batch Generation Mode ---
+        function handleExcelImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            const fileName = file.name.toLowerCase();
+
+            // Support plain text / simple CSV directly or via XLSX
+            if (fileName.endsWith('.txt')) {
+                reader.onload = function(e) {
+                    const text = e.target.result || '';
+                    const names = text.split(/\r?\n/).map(n => n.trim()).filter(n => n.length > 0);
+                    applyImportedNames(names);
+                    event.target.value = '';
+                };
+                reader.readAsText(file, 'UTF-8');
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                showToast('مكتبة استيراد Excel غير محملة، تأكد من الاتصال بالإنترنت');
+                event.target.value = '';
+                return;
+            }
+
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+                    const headerWords = ['الاسم', 'اسم', 'الطالب', 'الطالبة', 'المعلم', 'المعلمة', 'name', 'student'];
+                    const names = [];
+
+                    rows.forEach((row, index) => {
+                        if (!row || !row[0]) return;
+                        const val = String(row[0]).trim();
+                        if (!val) return;
+                        // Skip typical header row if it's the first row
+                        if (index === 0 && headerWords.some(w => val.toLowerCase() === w || val.toLowerCase().includes('الاسم'))) {
+                            return;
+                        }
+                        names.push(val);
+                    });
+
+                    applyImportedNames(names);
+                } catch (err) {
+                    console.error(err);
+                    showToast('تعذر قراءة الملف، تأكد أنه ملف Excel أو CSV صحيح');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function applyImportedNames(names) {
+            if (!names || names.length === 0) {
+                showToast('لم يتم العثور على أسماء في العمود الأول من الملف');
+                return;
+            }
+            document.getElementById('batch-names-input').value = names.join('\n');
+            loadBatchNames();
+            showToast(`تم استيراد ${names.length} اسم من الملف بنجاح!`);
+        }
+
         function loadBatchNames() {
             const raw = document.getElementById('batch-names-input').value;
             batchNames = raw.split('\n').map(n => n.trim()).filter(n => n.length > 0);
