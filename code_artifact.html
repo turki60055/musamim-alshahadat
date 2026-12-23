@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مصمم الشهادات بالحارث تك</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Arabic Professional Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;600;700&family=Reem+Kufi:wght@400;600;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- html2canvas for High-Res PNG Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --font-cairo: 'Cairo', sans-serif;
+            --font-tajawal: 'Tajawal', sans-serif;
+            --font-amiri: 'Amiri', serif;
+            --font-ruqaa: 'Aref Ruqaa', serif;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f1f5f9;
+            overflow: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Certificate Canvas Wrapper (A4 Landscape: 1122x793 px approx ratio 1.414) */
+        #certificate-canvas {
+            width: 1123px;
+            height: 794px;
+            position: relative;
+            background-color: #ffffff;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform-origin: center center;
+            user-select: none;
+        }
+
+        /* Draggable Elements */
+        .canvas-element {
+            position: absolute;
+            cursor: move;
+            border: 1.5px dashed transparent;
+            transition: border-color 0.15s ease;
+            padding: 4px 8px;
+            box-sizing: border-box;
+            min-width: 40px;
+            z-index: 10;
+        }
+
+        .canvas-element:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        .canvas-element.selected {
+            border: 1.5px dashed #2563eb;
+            background-color: rgba(59, 130, 246, 0.04);
+            z-index: 50;
+        }
+
+        .canvas-element .element-content {
+            width: 100%;
+            height: 100%;
+            outline: none;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Resize Handle for Images/Elements */
+        .resize-handle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #2563eb;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            bottom: -6px;
+            left: -6px;
+            cursor: nwse-resize;
+            display: none;
+            z-index: 60;
+        }
+
+        .canvas-element.selected .resize-handle {
+            display: block;
+        }
+
+        /* Direct Delete Button on Canvas Elements */
+        .element-delete-btn {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background-color: #ef4444;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25);
+            z-index: 70;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .element-delete-btn:hover {
+            background-color: #dc2626;
+            transform: scale(1.12);
+        }
+
+        .canvas-element:hover .element-delete-btn,
+        .canvas-element.selected .element-delete-btn {
+            display: flex;
+        }
+
+        /* Alignment Guides */
+        .guide-line-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 1px;
+            background: rgba(239, 68, 68, 0.7);
+            z-index: 100;
+            display: none;
+            pointer-events: none;
+        }
+        .guide-line-h {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 1px;
+            background: rgba(239, 68, 68, 0.7);
+            z-index: 100;
+            display: none;
+            pointer-events: none;
+        }
+
+        /* Pre-built Templates CSS Backgrounds */
+        .tpl-royal-gold {
+            background: radial-gradient(circle at center, #fffdf7 0%, #f9f3e3 100%);
+            border: 18px solid #1e293b;
+            box-shadow: inset 0 0 0 4px #d4af37, inset 0 0 0 12px #ffffff, inset 0 0 0 15px #d4af37;
+        }
+        .tpl-royal-gold::before {
+            content: '';
+            position: absolute;
+            inset: 28px;
+            border: 2px solid rgba(212, 175, 55, 0.4);
+            pointer-events: none;
+        }
+
+        .tpl-modern-blue {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            border: 16px solid #0f172a;
+            box-shadow: inset 0 0 0 6px #0284c7, inset 0 0 0 10px #e0f2fe;
+        }
+
+        .tpl-academic-emerald {
+            background: radial-gradient(circle at center, #ffffff 0%, #ecfdf5 100%);
+            border: 18px solid #064e3b;
+            box-shadow: inset 0 0 0 4px #d97706, inset 0 0 0 12px #ffffff, inset 0 0 0 14px #059669;
+        }
+
+        .tpl-floral-elegance {
+            background: linear-gradient(120deg, #fff5f7 0%, #ffffff 50%, #fdf2f8 100%);
+            border: 16px solid #831843;
+            box-shadow: inset 0 0 0 4px #f472b6, inset 0 0 0 10px #ffffff, inset 0 0 0 12px #db2777;
+        }
+
+        .tpl-kids-colorful {
+            background: linear-gradient(135deg, #fefce8 0%, #e0f2fe 50%, #fce7f3 100%);
+            border: 16px solid #3b82f6;
+            box-shadow: inset 0 0 0 6px #facc15, inset 0 0 0 12px #f43f5e;
+        }
+
+        /* Print Styles */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #certificate-canvas, #certificate-canvas * {
+                visibility: visible;
+            }
+            #certificate-canvas {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 297mm !important;
+                height: 210mm !important;
+                transform: scale(1) !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+            }
+            .canvas-element {
+                border: none !important;
+                background: transparent !important;
+            }
+            .resize-handle, .element-delete-btn, .guide-line-v, .guide-line-h {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col text-slate-800">
+
+    <!-- Header Toolbar -->
+    <header class="h-16 bg-slate-900 text-white px-4 flex items-center justify-between shadow-lg z-40 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-900 shadow-md">
+                <i class="fa-solid fa-award text-xl"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base sm:text-lg leading-tight tracking-wide">مصمم الشهادات بالحارث تك</h1>
+                <p class="text-[11px] text-slate-400 hidden sm:block">للطلاب، المعلمين، الإداريين، المدراء، وكافة الأقسام التعليمية</p>
+            </div>
+        </div>
+
+        <!-- Category Quick Switcher -->
+        <div class="hidden lg:flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700">
+            <span class="text-xs text-slate-400 px-2">الفئة:</span>
+            <button onclick="applyCategory('students')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-900" data-cat="students">طلاب</button>
+            <button onclick="applyCategory('teachers')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition hover:bg-slate-700 text-slate-200" data-cat="teachers">معلمين</button>
+            <button onclick="applyCategory('admins')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition hover:bg-slate-700 text-slate-200" data-cat="admins">إداريين</button>
+            <button onclick="applyCategory('principals')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition hover:bg-slate-700 text-slate-200" data-cat="principals">مدراء</button>
+            <button onclick="applyCategory('departments')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition hover:bg-slate-700 text-slate-200" data-cat="departments">أقسام أخرى</button>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2">
+            <!-- Undo / Redo Buttons -->
+            <div class="hidden sm:flex items-center gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700">
+                <button onclick="undo()" id="btn-undo" title="تراجع (Ctrl+Z)" class="p-1.5 px-2 rounded hover:bg-slate-700 text-slate-300 disabled:opacity-40 text-xs transition" disabled>
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button onclick="redo()" id="btn-redo" title="إعادة (Ctrl+Y)" class="p-1.5 px-2 rounded hover:bg-slate-700 text-slate-300 disabled:opacity-40 text-xs transition" disabled>
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+            <!-- Clear Selected Element Button -->
+            <button onclick="deleteSelectedElement()" id="header-delete-btn" title="حذف العنصر المحدد (Delete)" class="hidden p-2 sm:px-3 sm:py-2 rounded-lg bg-red-600/90 hover:bg-red-600 text-white text-xs font-semibold transition items-center gap-1.5 shadow">
+                <i class="fa-solid fa-trash-can"></i>
+                <span class="hidden md:inline">حذف المحدد</span>
+            </button>
+            <button onclick="resetCertificate()" title="إعادة ضبط" class="p-2 sm:px-3 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1.5 border border-slate-700">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <span class="hidden sm:inline">إعادة ضبط</span>
+            </button>
+            <button onclick="printCertificate()" class="p-2 sm:px-3 sm:py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow">
+                <i class="fa-solid fa-print"></i>
+                <span class="hidden sm:inline">طباعة A4</span>
+            </button>
+            <button onclick="downloadPNG()" class="px-3 py-2 sm:px-4 sm:py-2 rounded-lg bg-gradient-to-l from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 shadow-md">
+                <i class="fa-solid fa-download"></i>
+                <span>تحميل PNG</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex overflow-hidden">
+
+        <!-- Right Sidebar (RTL Controls) -->
+        <aside class="w-80 sm:w-96 bg-white border-l border-slate-200 flex flex-col shadow-xl z-30 shrink-0">
+            <!-- Tabs -->
+            <div class="grid grid-cols-5 border-b border-slate-200 bg-slate-50 text-[11px] font-bold">
+                <button onclick="switchTab('templates')" id="tab-templates" class="tab-btn py-3 flex flex-col items-center gap-1 text-blue-600 border-b-2 border-blue-600 bg-white">
+                    <i class="fa-solid fa-palette text-sm"></i>
+                    <span>القوالب</span>
+                </button>
+                <button onclick="switchTab('texts')" id="tab-texts" class="tab-btn py-3 flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800">
+                    <i class="fa-solid fa-font text-sm"></i>
+                    <span>النصوص</span>
+                </button>
+                <button onclick="switchTab('style')" id="tab-style" class="tab-btn py-3 flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800">
+                    <i class="fa-solid fa-sliders text-sm"></i>
+                    <span>التنسيق</span>
+                </button>
+                <button onclick="switchTab('elements')" id="tab-elements" class="tab-btn py-3 flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800">
+                    <i class="fa-solid fa-stamp text-sm"></i>
+                    <span>العناصر</span>
+                </button>
+                <button onclick="switchTab('batch')" id="tab-batch" class="tab-btn py-3 flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800">
+                    <i class="fa-solid fa-users text-sm"></i>
+                    <span>جماعي</span>
+                </button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+                <!-- TAB 1: TEMPLATES -->
+                <div id="panel-templates" class="tab-panel space-y-4">
+                    <!-- Custom Template Upload -->
+                    <div class="p-4 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-dashed border-blue-300 text-center">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-blue-600 mb-2"></i>
+                        <h3 class="font-bold text-sm text-slate-800 mb-1">رفع نموذج شهادة جاهز</h3>
+                        <p class="text-[11px] text-slate-500 mb-3">ارفع أي صورة شهادة (PNG أو JPG) من جهازك للكتابة عليها بكل سهولة</p>
+                        <label class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg cursor-pointer transition shadow">
+                            <i class="fa-solid fa-image"></i>
+                            <span>اختر صورة من الجهاز</span>
+                            <input type="file" id="upload-bg-input" accept="image/*" class="hidden" onchange="handleBackgroundUpload(event)">
+                        </label>
+                        <button id="remove-bg-btn" onclick="removeCustomBackground()" class="hidden mt-2 text-[11px] text-red-600 hover:underline block mx-auto font-semibold">
+                            إزالة الصورة المرفوعة
+                        </button>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-500 uppercase tracking-wider mb-3">القوالب الجاهزة الاحترافية</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="setTemplate('tpl-royal-gold')" class="template-card group rounded-xl p-1 border-2 border-amber-500 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-20 rounded-lg tpl-royal-gold border-4 mb-2 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-slate-800">ذهبي ملكي</span>
+                                </div>
+                                <p class="text-xs font-bold text-slate-700 px-1 pb-1">ملكي كلاسيكي ذهبي</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-modern-blue')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-blue-500 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-20 rounded-lg tpl-modern-blue border-4 mb-2 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-sky-900">أزرق عصري</span>
+                                </div>
+                                <p class="text-xs font-bold text-slate-700 px-1 pb-1">عصري أزرق أنيق</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-academic-emerald')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-emerald-600 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-20 rounded-lg tpl-academic-emerald border-4 mb-2 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-emerald-900">زمردي</span>
+                                </div>
+                                <p class="text-xs font-bold text-slate-700 px-1 pb-1">أكاديمي زمردي فاخر</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-floral-elegance')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-pink-500 bg-white shadow-sm hover:shadow-md transition text-right">
+                                <div class="h-20 rounded-lg tpl-floral-elegance border-4 mb-2 flex items-center justify-center">
+                                    <span class="text-[10px] font-bold text-pink-900">وردي ناعم</span>
+                                </div>
+                                <p class="text-xs font-bold text-slate-700 px-1 pb-1">أناقة وردية ناعمة</p>
+                            </button>
+
+                            <button onclick="setTemplate('tpl-kids-colorful')" class="template-card group rounded-xl p-1 border-2 border-transparent hover:border-yellow-500 bg-white shadow-sm hover:shadow-md transition text-right col-span-2">
+                                <div class="h-16 rounded-lg tpl-kids-colorful border-4 mb-2 flex items-center justify-center">
+                                    <span class="text-xs font-bold text-blue-900">ألوان مبهجة للطلاب والأطفال</span>
+                                </div>
+                                <p class="text-xs font-bold text-slate-700 px-1 pb-1">قالب الطلاب المبهج</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: TEXTS & CATEGORIES -->
+                <div id="panel-texts" class="tab-panel hidden space-y-4">
+                    <div class="lg:hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-2">تغيير الفئة (صياغة تلقائية):</label>
+                        <select onchange="applyCategory(this.value)" class="w-full p-2.5 rounded-lg border border-slate-300 text-xs font-bold bg-slate-50">
+                            <option value="students">طلاب</option>
+                            <option value="teachers">معلمين</option>
+                            <option value="admins">إداريين</option>
+                            <option value="principals">مدراء</option>
+                            <option value="departments">أقسام أخرى</option>
+                        </select>
+                    </div>
+
+                    <button onclick="addTextElement('نص جديد قابل للتعديل')" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>إضافة مربع نص جديد</span>
+                    </button>
+
+                    <div class="border-t border-slate-200 pt-3">
+                        <h3 class="font-bold text-xs text-slate-500 mb-2">تعديل العنصر المحدد:</h3>
+                        <textarea id="selected-text-input" rows="3" oninput="updateSelectedText(this.value)" placeholder="اضغط على أي نص في الشهادة لتعديله هنا..." class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm resize-none"></textarea>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h3 class="font-bold text-xs text-slate-500">إضافات سريعة:</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="addTextElement('التاريخ: 2026/12/23م')" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 text-center">+ التاريخ</button>
+                            <button onclick="addTextElement('الرقم المرجعي: 1448-01')" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 text-center">+ الرقم المرجعي</button>
+                            <button onclick="addTextElement('المشرف التربوي')" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 text-center">+ توقيع المشرف</button>
+                            <button onclick="addTextElement('ختم المدرسة')" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 text-center">+ ختم المدرسة</button>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200">
+                        <button onclick="deleteSelectedElement()" class="w-full py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition flex items-center justify-center gap-2 border border-red-200">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>حذف العنصر المحدد</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 3: STYLING -->
+                <div id="panel-style" class="tab-panel hidden space-y-4">
+                    <div id="no-selection-msg" class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold text-center hidden">
+                        يرجى الضغط على أي نص في الشهادة لتخصيص تنسيقه.
+                    </div>
+
+                    <!-- Image / Logo Controls (Visible when an image is selected) -->
+                    <div id="image-controls" class="hidden space-y-4 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-image text-emerald-600"></i>
+                                تعديل الشعار / الصورة
+                            </h3>
+                            <button onclick="deleteSelectedElement()" class="text-[11px] font-bold text-red-600 hover:underline flex items-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i> حذف
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">الحجم (العرض): <span id="img-size-val" class="text-emerald-700">140px</span></label>
+                                <input type="range" id="img-size-range" min="40" max="600" value="140" oninput="updateImageProp('width', this.value + 'px'); document.getElementById('img-size-val').innerText = this.value + 'px';" class="w-full accent-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">الشفافية: <span id="img-opacity-val" class="text-emerald-700">100%</span></label>
+                                <input type="range" id="img-opacity-range" min="0.1" max="1" step="0.05" value="1" oninput="updateImageProp('opacity', this.value); document.getElementById('img-opacity-val').innerText = Math.round(this.value * 100) + '%';" class="w-full accent-emerald-600">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">الدوران: <span id="img-rotate-val" class="text-emerald-700">0°</span></label>
+                                <input type="range" id="img-rotate-range" min="-180" max="180" value="0" oninput="updateImageTransform('rotate', this.value)" class="w-full accent-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">استدارة الحواف: <span id="img-radius-val" class="text-emerald-700">0px</span></label>
+                                <input type="range" id="img-radius-range" min="0" max="100" value="0" oninput="updateImageInnerStyle('borderRadius', this.value + 'px'); document.getElementById('img-radius-val').innerText = this.value + 'px';" class="w-full accent-emerald-600">
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button onclick="updateImageTransform('flipX')" class="flex-1 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-left-right"></i> قلب أفقي
+                            </button>
+                            <button onclick="updateImageTransform('flipY')" class="flex-1 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-up-down"></i> قلب عمودي
+                            </button>
+                            <label class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-arrows-rotate"></i> استبدال
+                                <input type="file" accept="image/*" class="hidden" onchange="replaceSelectedImage(event)">
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-200">
+                            <button onclick="centerElement('horizontal')" class="py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-700">
+                                <i class="fa-solid fa-arrows-left-right ml-1"></i>توسيط أفقي
+                            </button>
+                            <button onclick="centerElement('vertical')" class="py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-700">
+                                <i class="fa-solid fa-arrows-up-down ml-1"></i>توسيط عمودي
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="style-controls" class="space-y-4">
+                        <!-- Font Family -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">نوع الخط العربي</label>
+                            <select id="style-font" onchange="updateStyle('fontFamily', this.value)" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:border-blue-500 outline-none">
+                                <option value="'Cairo', sans-serif">كايرو (Cairo - عصري وواضح)</option>
+                                <option value="'Tajawal', sans-serif">تجوال (Tajawal - أنيق ورسمي)</option>
+                                <option value="'Amiri', serif">أميري (Amiri - كلاسيكي فاخر)</option>
+                                <option value="'Aref Ruqaa', serif">عارف رقعة (خط عربي فني)</option>
+                                <option value="'Almarai', sans-serif">المراعي (Almarai - رسمي ونظيف)</option>
+                                <option value="'IBM Plex Sans Arabic', sans-serif">IBM Plex Arabic (احترافي تقني)</option>
+                                <option value="'Noto Kufi Arabic', sans-serif">كوفي عربي (Noto Kufi Arabic)</option>
+                                <option value="'Reem Kufi', sans-serif">ريم كوفي (Reem Kufi - زخرفي)</option>
+                                <option value="'El Messiri', sans-serif">المسيري (El Messiri - عصري ناعم)</option>
+                                <option value="'Changa', sans-serif">تشانجا (Changa - حديث وقوي)</option>
+                                <option value="'Scheherazade New', serif">شهرزاد (Scheherazade - نسخ تقليدي)</option>
+                                <option value="'Lalezar', sans-serif">لاليزار (Lalezar - عناوين عريضة)</option>
+                                <option value="'Lemonada', sans-serif">ليمونادا (Lemonada - مبهج للطلاب)</option>
+                                <option value="'Marhey', sans-serif">مرحي (Marhey - خط طفولي أنيق)</option>
+                            </select>
+                        </div>
+
+                        <!-- Font Size & Color -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="text-xs font-bold text-slate-600">حجم الخط</label>
+                                    <span id="size-val" class="text-[11px] font-bold text-blue-600">24px</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="stepStyle('fontSize', -1, 10, 120, 'px', 'style-size', 'size-val')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 transition" title="تصغير الخط">-</button>
+                                    <input type="range" id="style-size" min="10" max="120" value="24" oninput="updateStyle('fontSize', this.value + 'px'); document.getElementById('size-val').innerText = this.value + 'px';" class="w-full accent-blue-600">
+                                    <button type="button" onclick="stepStyle('fontSize', 1, 10, 120, 'px', 'style-size', 'size-val')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 transition" title="تكبير الخط">+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1.5">لون النص</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="color" id="style-color" onchange="updateStyle('color', this.value)" value="#1e293b" class="w-10 h-9 rounded-lg border border-slate-300 cursor-pointer">
+                                    <button onclick="updateStyle('color', '#b45309')" class="w-7 h-7 rounded-full bg-amber-700 border border-slate-200" title="ذهبي غامق"></button>
+                                    <button onclick="updateStyle('color', '#0f172a')" class="w-7 h-7 rounded-full bg-slate-900 border border-slate-200" title="كحلي داكن"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bold, Italic, Align -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1.5">النمط</label>
+                                <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
+                                    <button onclick="toggleStyle('fontWeight', 'bold', 'normal')" class="flex-1 py-1.5 rounded-lg hover:bg-white text-xs font-bold transition shadow-sm" title="عريض"><i class="fa-solid fa-bold"></i></button>
+                                    <button onclick="toggleStyle('fontStyle', 'italic', 'normal')" class="flex-1 py-1.5 rounded-lg hover:bg-white text-xs transition shadow-sm" title="مائل"><i class="fa-solid fa-italic"></i></button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1.5">المحاذاة</label>
+                                <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
+                                    <button onclick="updateStyle('textAlign', 'right')" class="flex-1 py-1.5 rounded-lg hover:bg-white text-xs transition"><i class="fa-solid fa-align-right"></i></button>
+                                    <button onclick="updateStyle('textAlign', 'center')" class="flex-1 py-1.5 rounded-lg hover:bg-white text-xs transition"><i class="fa-solid fa-align-center"></i></button>
+                                    <button onclick="updateStyle('textAlign', 'left')" class="flex-1 py-1.5 rounded-lg hover:bg-white text-xs transition"><i class="fa-solid fa-align-left"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Line Height & Opacity -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="text-xs font-bold text-slate-600">تباعد الأسطر</label>
+                                    <span id="line-height-val" class="text-[11px] font-bold text-blue-600">1.4</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="stepStyle('lineHeight', -0.1, 0.8, 3, '', 'style-line-height', 'line-height-val')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 transition" title="تقليل التباعد">-</button>
+                                    <input type="range" id="style-line-height" min="0.8" max="3" step="0.1" value="1.4" oninput="updateStyle('lineHeight', this.value); document.getElementById('line-height-val').innerText = parseFloat(this.value).toFixed(1);" class="w-full accent-blue-600">
+                                    <button type="button" onclick="stepStyle('lineHeight', 0.1, 0.8, 3, '', 'style-line-height', 'line-height-val')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 transition" title="زيادة التباعد">+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="text-xs font-bold text-slate-600">الشفافية</label>
+                                    <span id="opacity-val" class="text-[11px] font-bold text-blue-600">100%</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="stepStyle('opacity', -0.05, 0.1, 1, '', 'style-opacity', 'opacity-val')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 transition" title="تقليل الشفافية">-</button>
+                                    <input type="range" id="style-opacity" min="0.1" max="1" step="0.05" value="1" oninput="updateStyle('opacity', this.value); document.getElementById('opacity-val').innerText = Math.round(this.value * 100) + '%';" class="w-full accent-blue-600">
+                                    <button type="button" onclick="stepStyle('opacity', 0.05, 0.1, 1, '', 'style-opacity', 'opacity-val')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 transition" title="زيادة الشفافية">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Centering on Canvas -->
+                        <div class="pt-3 border-t border-slate-200">
+                            <label class="block text-xs font-bold text-slate-600 mb-2">توسيط سريع داخل الشهادة</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="centerElement('horizontal')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-arrows-left-right"></i>
+                                    توسيط أفقي
+                                </button>
+                                <button onclick="centerElement('vertical')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-arrows-up-down"></i>
+                                    توسيط عمودي
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: ELEMENTS (Logo, Signature, Seals) -->
+                <div id="panel-elements" class="tab-panel hidden space-y-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                        <h3 class="font-bold text-xs text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-image text-blue-600"></i>
+                            رفع شعار (الوزارة / المدرسة) أو توقيع
+                        </h3>
+                        <p class="text-[11px] text-slate-500">يفضّل استخدام صور PNG بخلفية شفافة. يمكنك سحبها وتغيير حجمها بحرية.</p>
+                        <label class="w-full py-2.5 px-4 bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-slate-700 text-xs font-bold rounded-xl cursor-pointer transition flex items-center justify-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>اختر شعار أو توقيع</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageElementUpload(event)">
+                        </label>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-500 mb-3">أختام وشارات ذهبية جاهزة</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="addBadge('gold-seal')" class="p-3 rounded-xl border border-slate-200 hover:border-amber-500 bg-white flex flex-col items-center gap-1 transition">
+                                <i class="fa-solid fa-certificate text-2xl text-amber-500"></i>
+                                <span class="text-[10px] font-bold">ختم تميز</span>
+                            </button>
+                            <button onclick="addBadge('medal')" class="p-3 rounded-xl border border-slate-200 hover:border-amber-500 bg-white flex flex-col items-center gap-1 transition">
+                                <i class="fa-solid fa-medal text-2xl text-yellow-600"></i>
+                                <span class="text-[10px] font-bold">وسام</span>
+                            </button>
+                            <button onclick="addBadge('star')" class="p-3 rounded-xl border border-slate-200 hover:border-amber-500 bg-white flex flex-col items-center gap-1 transition">
+                            <i class="fa-solid fa-star text-2xl text-amber-400"></i>
+                            <span class="text-[10px] font-bold">نجمة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Layers / Added Elements Panel -->
+                <div class="pt-4 border-t border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-xs text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-layer-group text-blue-600"></i>
+                            العناصر المضافة / الطبقات
+                        </h3>
+                        <button onclick="confirmClearAllElements()" class="text-[10px] font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-2 py-1 rounded-lg border border-red-200 transition">
+                            <i class="fa-solid fa-trash mr-0.5"></i> مسح الكل
+                        </button>
+                    </div>
+                    <div id="layers-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
+                        <!-- Dynamic layers rendered here -->
+                    </div>
+                </div>
+            </div>
+
+                <!-- TAB 5: BATCH GENERATION -->
+                <div id="panel-batch" class="tab-panel hidden space-y-4">
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] leading-relaxed">
+                        <strong>وضع الإصدار الجماعي:</strong> الصق قائمة الأسماء (اسم في كل سطر)، ثم تنقل بينها بنقرة واحدة لتحميل الشهادة لكل اسم بسرعة فائقة!
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">قائمة الأسماء (اسم في كل سطر):</label>
+                        <textarea id="batch-names-input" rows="6" placeholder="محمد بن أحمد العلي&#10;سارة بنت خالد السعيد&#10;عبدالله بن فهد الشمري&#10;نورة بنت سعد القحطاني" class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-500 outline-none text-xs leading-relaxed"></textarea>
+                    </div>
+
+                    <button onclick="loadBatchNames()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow">
+                        تجهيز القائمة للتنقل
+                    </button>
+
+                    <div id="batch-navigator" class="hidden p-3 rounded-xl bg-slate-100 border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span>الاسم الحالي:</span>
+                            <span id="batch-counter" class="text-blue-600">1 / 4</span>
+                        </div>
+                        <div id="batch-current-name" class="text-center font-bold text-sm text-slate-900 py-2 bg-white rounded-lg border border-slate-200"></div>
+                        <div class="flex gap-2">
+                            <button onclick="prevBatchName()" class="flex-1 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold">السابق</button>
+                            <button onclick="nextBatchName()" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">التالي</button>
+                        </div>
+                        <button onclick="downloadPNG()" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-download"></i>
+                            تحميل شهادة هذا الاسم
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- Center Canvas Area -->
+        <main class="flex-1 bg-slate-200/80 relative flex flex-col items-center justify-center overflow-hidden p-4" id="canvas-viewport">
+            
+            <!-- Canvas Container with Zoom Transform -->
+            <div id="certificate-canvas" class="tpl-royal-gold">
+                <!-- Background Custom Image Layer -->
+                <img id="custom-bg-img" src="" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none z-0">
+                
+                <!-- Alignment Guides -->
+                <div id="guide-v" class="guide-line-v"></div>
+                <div id="guide-h" class="guide-line-h"></div>
+
+                <!-- Dynamic Elements will be injected here -->
+            </div>
+
+            <!-- Zoom Controls Floating Bar -->
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/90 backdrop-blur text-white px-4 py-2 rounded-full flex items-center gap-3 shadow-xl z-30 text-xs font-bold">
+                <button onclick="changeZoom(-0.1)" class="hover:text-amber-400 transition px-1"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <span id="zoom-level" class="w-12 text-center">70%</span>
+                <button onclick="changeZoom(0.1)" class="hover:text-amber-400 transition px-1"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                <div class="w-px h-4 bg-slate-700"></div>
+                <button onclick="autoFitZoom()" class="hover:text-amber-400 transition">ملاءمة الشاشة</button>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2.5 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-msg">تمت العملية بنجاح</span>
+    </div>
+
+    <script>
+        // --- State Variables ---
+        let currentZoom = 0.7;
+        let selectedElement = null;
+        let elementCounter = 0;
+        let batchNames = [];
+        let batchIndex = 0;
+        let historyStack = [];
+        let redoStack = [];
+        let isRestoringHistory = false;
+
+        const canvas = document.getElementById('certificate-canvas');
+        const customBgImg = document.getElementById('custom-bg-img');
+
+        // Default Category Texts
+        const categoryTemplates = {
+            students: {
+                org: 'المملكة العربية السعودية\nوزارة التعليم - إدارة التعليم',
+                title: 'شهادة شكر وتفوق',
+                subtitle: 'تتشرف إدارة المدرسة بتكريم الطالب / الطالبة:',
+                name: 'أحمد بن محمد العبدالله',
+                body: 'وذلك نظير تفوقه العلمي، والتزامه الأخلاقي، ومشاركته الفاعلة في الأنشطة المدرسية خلال العام الدراسي 1448هـ.\nمتمنين له دوام التوفيق والنجاح في مسيرته التعليمية.',
+                date: 'التاريخ: 23 / 12 / 2026م',
+                signerTitle: 'مدير / مديرة المدرسة',
+                signerName: 'أ. خالد بن عبدالرحمن السالم'
+            },
+            teachers: {
+                org: 'المملكة العربية السعودية\nوزارة التعليم - إدارة التعليم',
+                title: 'شهادة شكر وتقدير',
+                subtitle: 'تتقدم إدارة المدرسة بخالص الشكر والتقدير للأستاذ / الأستاذة:',
+                name: 'سارة بنت فهد القحطاني',
+                body: 'تقديراً لجهودها المتميزة، وعطائها المتواصل، وإبداعها في تقديم الرسالة التعليمية بكل إخلاص وتفانٍ خلال العام الدراسي 1448هـ.\nسائلين الله لها مزيداً من التوفيق والسداد.',
+                date: 'التاريخ: 23 / 12 / 2026م',
+                signerTitle: 'مدير / مديرة المدرسة',
+                signerName: 'أ. نورة بنت سعد الشمري'
+            },
+            admins: {
+                org: 'المملكة العربية السعودية\nوزارة التعليم - إدارة التعليم',
+                title: 'شهادة تقدير للتميز الإداري',
+                subtitle: 'تتشرف إدارة التعليم بمنح هذه الشهادة للموظف / الموظفة الإدارية:',
+                name: 'عبدالله بن سعيد الدوسري',
+                body: 'وذلك تقديراً لانضباطه الوظيفي، وإنجازاته الإدارية الملموسة، وتعاونه المثمر مع كافة منسوبي المدرسة بما يحقق أعلى معايير الجودة والتميز.',
+                date: 'التاريخ: 23 / 12 / 2026م',
+                signerTitle: 'مدير عام التعليم',
+                signerName: 'د. محمد بن علي الغامدي'
+            },
+            principals: {
+                org: 'المملكة العربية السعودية\nوزارة التعليم - الإدارة العامة للتعليم',
+                title: 'شهادة شكر وامتنان قيادي',
+                subtitle: 'يتقدم مكتب التعليم بخالص التقدير والامتنان لمدير / مديرة المدرسة:',
+                name: 'أ. سلطان بن ناصر العتيبي',
+                body: 'تقديراً لقيادته الحكيمة، ورؤيته التطويرية الرائدة، وجهوده المباركة في الارتقاء بمستوى التحصيل الدراسي وبيئة العمل التربوية.',
+                date: 'التاريخ: 23 / 12 / 2026م',
+                signerTitle: 'مدير مكتب التعليم',
+                signerName: 'أ. فيصل بن عبدالعزيز الحربي'
+            },
+            departments: {
+                org: 'المملكة العربية السعودية\nوزارة التعليم - الشؤون التعليمية',
+                title: 'شهادة تميز وإنجاز',
+                subtitle: 'تُمنح هذه الشهادة لقسم / وحدة:',
+                name: 'وحدة الإرشاد الطلابي والتوجيه',
+                body: 'تثميناً للجهود الاستثنائية والمبادرات النوعية التي ساهمت في تحقيق الأهداف التربوية والارتقاء بمستوى الخدمات المقدمة للجميع.',
+                date: 'التاريخ: 23 / 12 / 2026م',
+                signerTitle: 'مساعد المدير للشؤون التعليمية',
+                signerName: 'د. طارق بن حسن الزهراني'
+            }
+        };
+
+        // --- Initialization ---
+        window.onload = function() {
+            autoFitZoom();
+            applyCategory('students');
+            window.addEventListener('resize', autoFitZoom);
+            
+            // Deselect when clicking empty canvas
+            canvas.addEventListener('mousedown', (e) => {
+                if (e.target === canvas || e.target === customBgImg) {
+                    deselectAll();
+                }
+            });
+
+            // Keyboard Shortcuts: Delete/Backspace to remove selected element, Ctrl+Z / Ctrl+Y for Undo/Redo
+            document.addEventListener('keydown', (e) => {
+                const tag = e.target.tagName.toLowerCase();
+                const isInput = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+                    if (!isInput) {
+                        e.preventDefault();
+                        undo();
+                    }
+                    return;
+                }
+                if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+                    if (!isInput) {
+                        e.preventDefault();
+                        redo();
+                    }
+                    return;
+                }
+
+                if ((e.key === 'Delete' || e.key === 'Backspace') && !isInput && selectedElement) {
+                    e.preventDefault();
+                    deleteElement(selectedElement);
+                }
+            });
+        };
+
+        // --- Undo / Redo History Management ---
+        function saveHistory() {
+            if (isRestoringHistory) return;
+            const snapshot = {
+                canvasClass: canvas.className,
+                bgSrc: customBgImg.src,
+                bgHidden: customBgImg.classList.contains('hidden'),
+                elements: Array.from(canvas.querySelectorAll('.canvas-element')).map(el => el.outerHTML)
+            };
+            historyStack.push(JSON.stringify(snapshot));
+            if (historyStack.length > 30) historyStack.shift();
+            redoStack = [];
+            updateHistoryButtons();
+        }
+
+        function restoreSnapshot(snapshotStr) {
+            isRestoringHistory = true;
+            try {
+                const snapshot = JSON.parse(snapshotStr);
+                canvas.className = snapshot.canvasClass;
+                customBgImg.src = snapshot.bgSrc || '';
+                if (snapshot.bgHidden) {
+                    customBgImg.classList.add('hidden');
+                    document.getElementById('remove-bg-btn').classList.add('hidden');
+                } else {
+                    customBgImg.classList.remove('hidden');
+                    document.getElementById('remove-bg-btn').classList.remove('hidden');
+                }
+
+                canvas.querySelectorAll('.canvas-element').forEach(el => el.remove());
+                snapshot.elements.forEach(html => {
+                    const temp = document.createElement('div');
+                    temp.innerHTML = html;
+                    const el = temp.firstElementChild;
+                    canvas.appendChild(el);
+                    bindElementInteractions(el);
+                });
+                deselectAll();
+                renderLayersList();
+            } catch (err) {
+                console.error(err);
+            }
+            isRestoringHistory = false;
+            updateHistoryButtons();
+        }
+
+        function undo() {
+            if (historyStack.length <= 1) return;
+            const current = historyStack.pop();
+            redoStack.push(current);
+            restoreSnapshot(historyStack[historyStack.length - 1]);
+            showToast('تم التراجع عن آخر خطوة');
+        }
+
+        function redo() {
+            if (redoStack.length === 0) return;
+            const next = redoStack.pop();
+            historyStack.push(next);
+            restoreSnapshot(next);
+            showToast('تمت إعادة الخطوة');
+        }
+
+        function updateHistoryButtons() {
+            const btnUndo = document.getElementById('btn-undo');
+            const btnRedo = document.getElementById('btn-redo');
+            if (btnUndo) btnUndo.disabled = historyStack.length <= 1;
+            if (btnRedo) btnRedo.disabled = redoStack.length === 0;
+        }
+
+        // --- Tabs Switching ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('panel-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600', 'bg-white');
+                b.classList.add('text-slate-500');
+            });
+            const activeBtn = document.getElementById('tab-' + tabName);
+            activeBtn.classList.remove('text-slate-500');
+            activeBtn.classList.add('text-blue-600', 'border-b-2', 'border-blue-600', 'bg-white');
+        }
+
+        // --- Zoom Controls ---
+        function autoFitZoom() {
+            const viewport = document.getElementById('canvas-viewport');
+            const scaleX = (viewport.clientWidth - 48) / 1123;
+            const scaleY = (viewport.clientHeight - 80) / 794;
+            currentZoom = Math.min(scaleX, scaleY, 0.95);
+            currentZoom = Math.max(currentZoom, 0.25);
+            applyZoom();
+        }
+
+        function changeZoom(delta) {
+            currentZoom = Math.min(Math.max(currentZoom + delta, 0.25), 1.3);
+            applyZoom();
+        }
+
+        function applyZoom() {
+            canvas.style.transform = `scale(${currentZoom})`;
+            document.getElementById('zoom-level').innerText = Math.round(currentZoom * 100) + '%';
+        }
+
+        // --- Template Management ---
+        function setTemplate(tplClass) {
+            canvas.className = tplClass;
+            if (!customBgImg.classList.contains('hidden')) {
+                removeCustomBackground();
+            }
+            showToast('تم تغيير قالب الشهادة');
+        }
+
+        function handleBackgroundUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                customBgImg.src = e.target.result;
+                customBgImg.classList.remove('hidden');
+                canvas.className = '';
+                document.getElementById('remove-bg-btn').classList.remove('hidden');
+                showToast('تم رفع نموذج الشهادة بنجاح!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeCustomBackground() {
+            customBgImg.src = '';
+            customBgImg.classList.add('hidden');
+            canvas.className = 'tpl-royal-gold';
+            document.getElementById('remove-bg-btn').classList.add('hidden');
+            document.getElementById('upload-bg-input').value = '';
+        }
+
+        // --- Apply Category Preset ---
+        function applyCategory(catKey) {
+            const data = categoryTemplates[catKey];
+            if (!data) return;
+
+            // Update active button in header
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === catKey) {
+                    btn.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-900';
+                } else {
+                    btn.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition hover:bg-slate-700 text-slate-200';
+                }
+            });
+
+            // Clear existing text elements
+            document.querySelectorAll('.canvas-element.text-el').forEach(el => el.remove());
+
+            // Create standard certificate layout
+            createTextEl(data.org, { top: 65, left: 410, width: 300, fontSize: '18px', fontWeight: 'bold', color: '#334155', fontFamily: "'Tajawal', sans-serif", textAlign: 'center', lineHeight: '1.5' });
+            createTextEl(data.title, { top: 150, left: 260, width: 600, fontSize: '58px', fontWeight: 'bold', color: '#b45309', fontFamily: "'Aref Ruqaa', serif", textAlign: 'center' });
+            createTextEl(data.subtitle, { top: 265, left: 260, width: 600, fontSize: '22px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Cairo', sans-serif", textAlign: 'center' });
+            
+            const nameEl = createTextEl(data.name, { top: 325, left: 210, width: 700, fontSize: '46px', fontWeight: 'bold', color: '#0f172a', fontFamily: "'Amiri', serif", textAlign: 'center' });
+            nameEl.dataset.role = 'recipient-name';
+
+            createTextEl(data.body, { top: 430, left: 160, width: 800, fontSize: '23px', fontWeight: 'normal', color: '#334155', fontFamily: "'Tajawal', sans-serif", textAlign: 'center', lineHeight: '1.8' });
+            createTextEl(data.date, { top: 615, left: 120, width: 280, fontSize: '18px', fontWeight: 'bold', color: '#475569', fontFamily: "'Cairo', sans-serif", textAlign: 'center' });
+            createTextEl(data.signerTitle + '\n' + data.signerName, { top: 605, left: 720, width: 280, fontSize: '19px', fontWeight: 'bold', color: '#1e293b', fontFamily: "'Cairo', sans-serif", textAlign: 'center', lineHeight: '1.8' });
+
+            deselectAll();
+            renderLayersList();
+            saveHistory();
+        }
+
+        function resetCertificate() {
+            applyCategory('students');
+            setTemplate('tpl-royal-gold');
+            document.querySelectorAll('.canvas-element.img-el, .canvas-element.badge-el').forEach(el => el.remove());
+            renderLayersList();
+            saveHistory();
+            showToast('تمت إعادة ضبط الشهادة');
+        }
+
+        // --- Helper: Attach Delete Button & Interactions ---
+        function attachDeleteButton(el) {
+            let delBtn = el.querySelector('.element-delete-btn');
+            if (!delBtn) {
+                delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'element-delete-btn';
+                delBtn.title = 'حذف هذا العنصر (Delete)';
+                delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+                el.appendChild(delBtn);
+            }
+            delBtn.onclick = (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                deleteElement(el);
+            };
+        }
+
+        function bindElementInteractions(el) {
+            attachDeleteButton(el);
+            const resizer = el.querySelector('.resize-handle');
+            if (resizer) makeResizable(el, resizer);
+            makeDraggable(el);
+        }
+
+        // --- Element Creation (Text) ---
+        function createTextEl(text, styles = {}) {
+            elementCounter++;
+            const el = document.createElement('div');
+            el.className = 'canvas-element text-el';
+            el.id = 'el-' + elementCounter;
+            el.style.top = (styles.top || 300) + 'px';
+            el.style.left = (styles.left || 400) + 'px';
+            el.style.width = (styles.width || 320) + 'px';
+
+            const content = document.createElement('div');
+            content.className = 'element-content';
+            content.innerText = text;
+            content.style.fontFamily = styles.fontFamily || "'Cairo', sans-serif";
+            content.style.fontSize = styles.fontSize || '24px';
+            content.style.fontWeight = styles.fontWeight || 'normal';
+            content.style.fontStyle = styles.fontStyle || 'normal';
+            content.style.color = styles.color || '#1e293b';
+            content.style.textAlign = styles.textAlign || 'center';
+            content.style.lineHeight = styles.lineHeight || '1.5';
+
+            el.appendChild(content);
+            attachDeleteButton(el);
+            makeDraggable(el);
+            canvas.appendChild(el);
+            renderLayersList();
+            return el;
+        }
+
+        function addTextElement(defaultText) {
+            const el = createTextEl(defaultText, { top: 350, left: 400, width: 320, fontSize: '26px', fontWeight: 'bold' });
+            selectElement(el);
+            switchTab('texts');
+            saveHistory();
+            showToast('تمت إضافة نص جديد');
+        }
+
+        // --- Element Creation (Images & Badges) ---
+        function handleImageElementUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                elementCounter++;
+                const el = document.createElement('div');
+                el.className = 'canvas-element img-el';
+                el.id = 'el-' + elementCounter;
+                el.style.top = '80px';
+                el.style.left = '80px';
+                el.style.width = '140px';
+                el.style.height = 'auto';
+                el.dataset.rotate = '0';
+                el.dataset.flipX = '1';
+                el.dataset.flipY = '1';
+
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.width = '100%';
+                img.style.height = 'auto';
+                img.style.display = 'block';
+                img.style.pointerEvents = 'none';
+
+                const resizer = document.createElement('div');
+                resizer.className = 'resize-handle';
+                makeResizable(el, resizer);
+
+                el.appendChild(img);
+                el.appendChild(resizer);
+                attachDeleteButton(el);
+                makeDraggable(el);
+                canvas.appendChild(el);
+                selectElement(el);
+                switchTab('style');
+                renderLayersList();
+                saveHistory();
+                event.target.value = '';
+                showToast('تمت إضافة الشعار بنجاح — يمكنك تحريكه وتعديله من لوحة التنسيق');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function replaceSelectedImage(event) {
+            if (!selectedElement || !selectedElement.classList.contains('img-el')) return;
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = selectedElement.querySelector('img');
+                if (img) {
+                    img.src = e.target.result;
+                    saveHistory();
+                    showToast('تم استبدال الصورة بنجاح');
+                }
+                event.target.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateImageProp(prop, val) {
+            if (!selectedElement || !selectedElement.classList.contains('img-el')) return;
+            selectedElement.style[prop] = val;
+        }
+
+        function updateImageInnerStyle(prop, val) {
+            if (!selectedElement || !selectedElement.classList.contains('img-el')) return;
+            const img = selectedElement.querySelector('img');
+            if (img) img.style[prop] = val;
+        }
+
+        function updateImageTransform(action, val) {
+            if (!selectedElement || !selectedElement.classList.contains('img-el')) return;
+            let rotate = parseFloat(selectedElement.dataset.rotate || '0');
+            let flipX = parseFloat(selectedElement.dataset.flipX || '1');
+            let flipY = parseFloat(selectedElement.dataset.flipY || '1');
+
+            if (action === 'rotate') {
+                rotate = parseFloat(val);
+                selectedElement.dataset.rotate = rotate;
+                document.getElementById('img-rotate-val').innerText = rotate + '°';
+            } else if (action === 'flipX') {
+                flipX = flipX * -1;
+                selectedElement.dataset.flipX = flipX;
+            } else if (action === 'flipY') {
+                flipY = flipY * -1;
+                selectedElement.dataset.flipY = flipY;
+            }
+
+            selectedElement.style.transform = `rotate(${rotate}deg) scale(${flipX}, ${flipY})`;
+        }
+
+        function addBadge(type) {
+            elementCounter++;
+            const el = document.createElement('div');
+            el.className = 'canvas-element badge-el';
+            el.id = 'el-' + elementCounter;
+            el.style.top = '580px';
+            el.style.left = '510px';
+            el.style.width = '100px';
+            el.style.height = '100px';
+            el.style.display = 'flex';
+            el.style.alignItems = 'center';
+            el.style.justifyContent = 'center';
+
+            const icon = document.createElement('i');
+            if (type === 'gold-seal') {
+                icon.className = 'fa-solid fa-certificate text-amber-500 drop-shadow-md';
+            } else if (type === 'medal') {
+                icon.className = 'fa-solid fa-medal text-yellow-600 drop-shadow-md';
+            } else {
+                icon.className = 'fa-solid fa-star text-amber-400 drop-shadow-md';
+            }
+            icon.style.fontSize = '85px';
+            icon.style.pointerEvents = 'none';
+
+            el.appendChild(icon);
+            attachDeleteButton(el);
+            makeDraggable(el);
+            canvas.appendChild(el);
+            selectElement(el);
+            renderLayersList();
+            saveHistory();
+            showToast('تمت إضافة الختم');
+        }
+
+        // --- Selection & Editing ---
+        function selectElement(el) {
+            deselectAll();
+            selectedElement = el;
+            el.classList.add('selected');
+
+            const headerDelBtn = document.getElementById('header-delete-btn');
+            if (headerDelBtn) {
+                headerDelBtn.classList.remove('hidden');
+                headerDelBtn.classList.add('flex');
+            }
+
+            const content = el.querySelector('.element-content');
+            const imgControls = document.getElementById('image-controls');
+            const styleControls = document.getElementById('style-controls');
+
+            if (el.classList.contains('img-el')) {
+                if (imgControls) imgControls.classList.remove('hidden');
+                if (styleControls) styleControls.classList.add('hidden');
+                const w = parseInt(el.style.width) || el.offsetWidth || 140;
+                const op = el.style.opacity ? parseFloat(el.style.opacity) : 1;
+                const rot = el.dataset.rotate || '0';
+                const img = el.querySelector('img');
+                const rad = img ? (parseInt(img.style.borderRadius) || 0) : 0;
+
+                document.getElementById('img-size-range').value = w;
+                document.getElementById('img-size-val').innerText = w + 'px';
+                document.getElementById('img-opacity-range').value = op;
+                document.getElementById('img-opacity-val').innerText = Math.round(op * 100) + '%';
+                document.getElementById('img-rotate-range').value = rot;
+                document.getElementById('img-rotate-val').innerText = rot + '°';
+                document.getElementById('img-radius-range').value = rad;
+                document.getElementById('img-radius-val').innerText = rad + 'px';
+                document.getElementById('selected-text-input').value = '';
+            } else if (content) {
+                if (imgControls) imgControls.classList.add('hidden');
+                if (styleControls) styleControls.classList.remove('hidden');
+                document.getElementById('selected-text-input').value = content.innerText;
+                document.getElementById('style-font').value = content.style.fontFamily;
+                const fSize = parseInt(content.style.fontSize) || 24;
+                document.getElementById('style-size').value = fSize;
+                document.getElementById('size-val').innerText = fSize + 'px';
+
+                const lh = parseFloat(content.style.lineHeight) || 1.4;
+                document.getElementById('style-line-height').value = lh;
+                document.getElementById('line-height-val').innerText = lh.toFixed(1);
+
+                const op = content.style.opacity !== '' ? parseFloat(content.style.opacity) : 1;
+                document.getElementById('style-opacity').value = op;
+                document.getElementById('opacity-val').innerText = Math.round(op * 100) + '%';
+            } else {
+                if (imgControls) imgControls.classList.add('hidden');
+                if (styleControls) styleControls.classList.remove('hidden');
+                document.getElementById('selected-text-input').value = '';
+            }
+            renderLayersList();
+        }
+
+        function deselectAll() {
+            document.querySelectorAll('.canvas-element').forEach(el => el.classList.remove('selected'));
+            selectedElement = null;
+            const imgControls = document.getElementById('image-controls');
+            const styleControls = document.getElementById('style-controls');
+            if (imgControls) imgControls.classList.add('hidden');
+            if (styleControls) styleControls.classList.remove('hidden');
+            const headerDelBtn = document.getElementById('header-delete-btn');
+            if (headerDelBtn) {
+                headerDelBtn.classList.add('hidden');
+                headerDelBtn.classList.remove('flex');
+            }
+            renderLayersList();
+        }
+
+        function updateSelectedText(val) {
+            if (!selectedElement) return;
+            const content = selectedElement.querySelector('.element-content');
+            if (content) {
+                content.innerText = val;
+                renderLayersList();
+            }
+        }
+
+        function updateStyle(prop, val) {
+            if (!selectedElement) return;
+            const content = selectedElement.querySelector('.element-content');
+            if (content) {
+                content.style[prop] = val;
+                saveHistory();
+            }
+        }
+
+        function toggleStyle(prop, onVal, offVal) {
+            if (!selectedElement) return;
+            const content = selectedElement.querySelector('.element-content');
+            if (content) {
+                const current = content.style[prop];
+                content.style[prop] = (current === onVal) ? offVal : onVal;
+                saveHistory();
+            }
+        }
+
+        function stepStyle(prop, delta, min, max, unit, rangeId, labelId) {
+            const range = document.getElementById(rangeId);
+            const label = document.getElementById(labelId);
+            if (!range) return;
+
+            let nextVal = parseFloat(range.value) + delta;
+            nextVal = Math.min(Math.max(nextVal, min), max);
+
+            if (prop === 'fontSize') {
+                nextVal = Math.round(nextVal);
+                range.value = nextVal;
+                if (label) label.innerText = nextVal + 'px';
+            } else if (prop === 'lineHeight') {
+                nextVal = Math.round(nextVal * 10) / 10;
+                range.value = nextVal;
+                if (label) label.innerText = nextVal.toFixed(1);
+            } else if (prop === 'opacity') {
+                nextVal = Math.round(nextVal * 100) / 100;
+                range.value = nextVal;
+                if (label) label.innerText = Math.round(nextVal * 100) + '%';
+            }
+
+            if (selectedElement) {
+                updateStyle(prop, nextVal + unit);
+            }
+        }
+
+        function deleteElement(el) {
+            if (!el) return;
+            if (selectedElement === el) {
+                selectedElement = null;
+                document.getElementById('selected-text-input').value = '';
+                const headerDelBtn = document.getElementById('header-delete-btn');
+                if (headerDelBtn) {
+                    headerDelBtn.classList.add('hidden');
+                    headerDelBtn.classList.remove('flex');
+                }
+            }
+            el.remove();
+            renderLayersList();
+            saveHistory();
+            showToast('تم حذف العنصر (يمكنك التراجع بـ Ctrl+Z)');
+        }
+
+        function deleteSelectedElement() {
+            if (!selectedElement) {
+                showToast('يرجى تحديد عنصر لحذفه أولاً');
+                return;
+            }
+            deleteElement(selectedElement);
+        }
+
+        function confirmClearAllElements() {
+            const elements = canvas.querySelectorAll('.canvas-element');
+            if (elements.length === 0) {
+                showToast('لا توجد عناصر لمسحها');
+                return;
+            }
+            elements.forEach(el => el.remove());
+            deselectAll();
+            renderLayersList();
+            saveHistory();
+            showToast('تم مسح كافة العناصر (اضغط Ctrl+Z للتراجع)');
+        }
+
+        function toggleElementVisibility(el) {
+            if (!el) return;
+            const isHidden = el.style.visibility === 'hidden';
+            el.style.visibility = isHidden ? 'visible' : 'hidden';
+            renderLayersList();
+        }
+
+        function renderLayersList() {
+            const list = document.getElementById('layers-list');
+            if (!list) return;
+            const elements = Array.from(canvas.querySelectorAll('.canvas-element')).reverse();
+            if (elements.length === 0) {
+                list.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-3">لا توجد عناصر حالياً على الشهادة</p>';
+                return;
+            }
+
+            list.innerHTML = '';
+            elements.forEach(el => {
+                const isSelected = selectedElement === el;
+                const isHidden = el.style.visibility === 'hidden';
+                let label = 'عنصر';
+                let iconClass = 'fa-font text-blue-600';
+
+                if (el.classList.contains('text-el')) {
+                    const txt = (el.querySelector('.element-content')?.innerText || '').trim().replace(/\n/g, ' ');
+                    label = txt.length > 22 ? txt.slice(0, 22) + '...' : (txt || 'نص فارغ');
+                    iconClass = 'fa-font text-blue-600';
+                } else if (el.classList.contains('img-el')) {
+                    label = 'شعار / صورة / توقيع';
+                    iconClass = 'fa-image text-emerald-600';
+                } else if (el.classList.contains('badge-el')) {
+                    label = 'ختم / شارة ذهبية';
+                    iconClass = 'fa-certificate text-amber-500';
+                }
+
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between gap-2 p-2 rounded-lg border text-xs transition cursor-pointer ${
+                    isSelected ? 'bg-blue-50 border-blue-400 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'
+                } ${isHidden ? 'opacity-60' : ''}`;
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 overflow-hidden flex-1" onclick="selectElement(document.getElementById('${el.id}'))">
+                        <i class="fa-solid ${iconClass} shrink-0"></i>
+                        <span class="truncate font-semibold text-slate-700">${label}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" title="${isHidden ? 'إظهار' : 'إخفاء'}" onclick="event.stopPropagation(); toggleElementVisibility(document.getElementById('${el.id}'))" class="w-6 h-6 rounded hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+                            <i class="fa-solid ${isHidden ? 'fa-eye-slash text-slate-400' : 'fa-eye'} text-[11px]"></i>
+                        </button>
+                        <button type="button" title="حذف العنصر" onclick="event.stopPropagation(); deleteElement(document.getElementById('${el.id}'))" class="w-6 h-6 rounded hover:bg-red-100 text-red-500 hover:text-red-700 flex items-center justify-center transition">
+                            <i class="fa-solid fa-trash-can text-[11px]"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function centerElement(axis) {
+            if (!selectedElement) return;
+            if (axis === 'horizontal') {
+                const left = (canvas.offsetWidth - selectedElement.offsetWidth) / 2;
+                selectedElement.style.left = left + 'px';
+            } else {
+                const top = (canvas.offsetHeight - selectedElement.offsetHeight) / 2;
+                selectedElement.style.top = top + 'px';
+            }
+        }
+
+        // --- Drag & Drop Logic ---
+        function makeDraggable(el) {
+            let isDragging = false;
+            let startX, startY, initialLeft, initialTop;
+            const guideV = document.getElementById('guide-v');
+            const guideH = document.getElementById('guide-h');
+
+            el.addEventListener('mousedown', startDrag);
+            el.addEventListener('touchstart', startDrag, { passive: false });
+
+            function startDrag(e) {
+                if (e.target.classList.contains('resize-handle')) return;
+                selectElement(el);
+                isDragging = true;
+                const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+                const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+                startX = clientX;
+                startY = clientY;
+                initialLeft = el.offsetLeft;
+                initialTop = el.offsetTop;
+
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', stopDrag);
+                document.addEventListener('touchmove', drag, { passive: false });
+                document.addEventListener('touchend', stopDrag);
+            }
+
+            function drag(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+                const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+                const dx = (clientX - startX) / currentZoom;
+                const dy = (clientY - startY) / currentZoom;
+
+                let newLeft = initialLeft + dx;
+                let newTop = initialTop + dy;
+
+                // Snap to center guides
+                const elCenterX = newLeft + el.offsetWidth / 2;
+                const canvasCenterX = canvas.offsetWidth / 2;
+                if (Math.abs(elCenterX - canvasCenterX) < 12) {
+                    newLeft = canvasCenterX - el.offsetWidth / 2;
+                    guideV.style.display = 'block';
+                } else {
+                    guideV.style.display = 'none';
+                }
+
+                const elCenterY = newTop + el.offsetHeight / 2;
+                const canvasCenterY = canvas.offsetHeight / 2;
+                if (Math.abs(elCenterY - canvasCenterY) < 12) {
+                    newTop = canvasCenterY - el.offsetHeight / 2;
+                    guideH.style.display = 'block';
+                } else {
+                    guideH.style.display = 'none';
+                }
+
+                el.style.left = newLeft + 'px';
+                el.style.top = newTop + 'px';
+            }
+
+            function stopDrag() {
+                isDragging = false;
+                guideV.style.display = 'none';
+                guideH.style.display = 'none';
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', stopDrag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('touchend', stopDrag);
+            }
+        }
+
+        // --- Resize Logic for Uploaded Images ---
+        function makeResizable(el, handle) {
+            handle.addEventListener('mousedown', (e) => {
+                e.stopPropagation();
+                const startX = e.clientX;
+                const startWidth = el.offsetWidth;
+
+                function resize(ev) {
+                    const dx = (startX - ev.clientX) / currentZoom; // RTL direction
+                    const newWidth = Math.max(40, startWidth + dx);
+                    el.style.width = newWidth + 'px';
+                    const sizeRange = document.getElementById('img-size-range');
+                    const sizeVal = document.getElementById('img-size-val');
+                    if (sizeRange && sizeVal && selectedElement === el) {
+                        sizeRange.value = Math.round(newWidth);
+                        sizeVal.innerText = Math.round(newWidth) + 'px';
+                    }
+                }
+
+                function stopResize() {
+                    document.removeEventListener('mousemove', resize);
+                    document.removeEventListener('mouseup', stopResize);
+                    saveHistory();
+                }
+
+                document.addEventListener('mousemove', resize);
+                document.addEventListener('mouseup', stopResize);
+            });
+        }
+
+        // --- Batch Generation Mode ---
+        function loadBatchNames() {
+            const raw = document.getElementById('batch-names-input').value;
+            batchNames = raw.split('\n').map(n => n.trim()).filter(n => n.length > 0);
+            if (batchNames.length === 0) {
+                showToast('الرجاء إدخال اسم واحد على الأقل');
+                return;
+            }
+            batchIndex = 0;
+            document.getElementById('batch-navigator').classList.remove('hidden');
+            updateBatchDisplay();
+            showToast(`تم تجهيز ${batchNames.length} اسم للإصدار`);
+        }
+
+        function updateBatchDisplay() {
+            const name = batchNames[batchIndex];
+            document.getElementById('batch-current-name').innerText = name;
+            document.getElementById('batch-counter').innerText = `${batchIndex + 1} / ${batchNames.length}`;
+            const recipientEl = document.querySelector('[data-role="recipient-name"] .element-content');
+            if (recipientEl) {
+                recipientEl.innerText = name;
+            }
+        }
+
+        function nextBatchName() {
+            if (batchIndex < batchNames.length - 1) {
+                batchIndex++;
+                updateBatchDisplay();
+            }
+        }
+
+        function prevBatchName() {
+            if (batchIndex > 0) {
+                batchIndex--;
+                updateBatchDisplay();
+            }
+        }
+
+        // --- Export & Print ---
+        function downloadPNG() {
+            deselectAll();
+            showToast('جاري تجهيز الشهادة بدقة عالية...');
+
+            const originalTransform = canvas.style.transform;
+            canvas.style.transform = 'scale(1)';
+
+            html2canvas(canvas, {
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: null
+            }).then(capturedCanvas => {
+                canvas.style.transform = originalTransform;
+                const link = document.createElement('a');
+                const recipientName = document.querySelector('[data-role="recipient-name"] .element-content')?.innerText || 'certificate';
+                link.download = `شهادة_${recipientName.replace(/\s+/g, '_')}.png`;
+                link.href = capturedCanvas.toDataURL('image/png');
+                link.click();
+                showToast('تم تحميل الشهادة بنجاح!');
+            }).catch(err => {
+                canvas.style.transform = originalTransform;
+                console.error(err);
+                showToast('حدث خطأ أثناء التحميل');
+            });
+        }
+
+        function printCertificate() {
+            deselectAll();
+            window.print();
+        }
+
+        // --- Notification Toast ---
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            if (!toast || !toastMsg) return;
+
+            toastMsg.innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
