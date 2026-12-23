@@ -18,6 +18,8 @@
 
     <!-- html2canvas for PNG Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- JSZip for Batch ZIP Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <style>
         body {
@@ -701,6 +703,19 @@
                             <i class="fa-solid fa-download"></i>
                             تحميل شهادة هذا الاسم
                         </button>
+                        <button onclick="downloadAllBatchZIP()" id="btn-download-all-zip" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow transition">
+                            <i class="fa-solid fa-file-zipper text-amber-400"></i>
+                            تحميل جميع الشهادات (ملف ZIP)
+                        </button>
+                        <div id="batch-progress-container" class="hidden space-y-1.5 pt-1">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                                <span id="batch-progress-text">جاري تجهيز الشهادات...</span>
+                                <span id="batch-progress-percent" class="text-blue-600">0%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="batch-progress-bar" class="h-full bg-gradient-to-l from-emerald-500 to-blue-600 transition-all duration-200" style="width: 0%;"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -1586,6 +1601,91 @@
             if (batchIndex > 0) {
                 batchIndex--;
                 updateBatchDisplay();
+            }
+        }
+
+        async function downloadAllBatchZIP() {
+            if (batchNames.length === 0) {
+                showToast('الرجاء تجهيز قائمة الأسماء أولاً');
+                return;
+            }
+            if (typeof JSZip === 'undefined') {
+                showToast('مكتبة ضغط الملفات غير محملة، تأكد من الاتصال بالإنترنت');
+                return;
+            }
+
+            deselectAll();
+            const btn = document.getElementById('btn-download-all-zip');
+            const progressContainer = document.getElementById('batch-progress-container');
+            const progressBar = document.getElementById('batch-progress-bar');
+            const progressText = document.getElementById('batch-progress-text');
+            const progressPercent = document.getElementById('batch-progress-percent');
+
+            const recipientEl = document.querySelector('[data-role="recipient-name"] .element-content');
+            const originalName = recipientEl ? recipientEl.innerText : '';
+            const originalTransform = canvas.style.transform;
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-not-allowed');
+            progressContainer.classList.remove('hidden');
+            canvas.style.transform = 'scale(1)';
+
+            try {
+                const zip = new JSZip();
+                const total = batchNames.length;
+
+                for (let i = 0; i < total; i++) {
+                    const name = batchNames[i];
+                    if (recipientEl) {
+                        recipientEl.innerText = name;
+                    }
+                    document.getElementById('batch-current-name').innerText = name;
+                    document.getElementById('batch-counter').innerText = `${i + 1} / ${total}`;
+
+                    const pct = Math.round(((i) / total) * 100);
+                    progressText.innerText = `جاري تجهيز (${i + 1} من ${total}): ${name}`;
+                    progressPercent.innerText = pct + '%';
+                    progressBar.style.width = pct + '%';
+
+                    await new Promise(r => setTimeout(r, 60));
+
+                    const capturedCanvas = await html2canvas(canvas, {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: null
+                    });
+
+                    const blob = await new Promise(resolve => capturedCanvas.toBlob(resolve, 'image/png'));
+                    const safeFileName = name.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_');
+                    zip.file(`${i + 1}_شهادة_${safeFileName}.png`, blob);
+                }
+
+                progressText.innerText = 'جاري ضغط جميع الشهادات في ملف ZIP...';
+                progressPercent.innerText = '99%';
+                progressBar.style.width = '99%';
+
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(zipBlob);
+                link.download = `جميع_الشهادات_${total}_اسم.zip`;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+
+                progressText.innerText = `تم تجهيز وتحميل ${total} شهادة بنجاح!`;
+                progressPercent.innerText = '100%';
+                progressBar.style.width = '100%';
+                showToast(`تم تحميل ملف ZIP يحتوي على ${total} شهادة بنجاح!`);
+            } catch (err) {
+                console.error(err);
+                showToast('حدث خطأ أثناء إنشاء ملف ZIP');
+            } finally {
+                canvas.style.transform = originalTransform;
+                if (recipientEl && originalName) {
+                    recipientEl.innerText = batchNames[batchIndex] || originalName;
+                }
+                btn.disabled = false;
+                btn.classList.remove('opacity-60', 'cursor-not-allowed');
             }
         }
 
