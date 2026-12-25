@@ -496,6 +496,9 @@
                         <button onclick="downloadAllBatchPDF()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
                             <i class="fa-solid fa-file-pdf"></i> تحميل جميع الشهادات (ملف PDF واحد)
                         </button>
+                        <button onclick="printAllBatchPDF()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
+                            <i class="fa-solid fa-print"></i> طباعة/حفظ جميع الشهادات كـ PDF (الأكثر ضماناً)
+                        </button>
                     </div>
                 </div>
             </div>
@@ -504,6 +507,7 @@
         <!-- منطقة معاينة الشهادة -->
         <main id="canvas-viewport" class="flex-1 bg-slate-200/80 relative flex items-center justify-center overflow-auto p-4" onclick="if(event.target===this) deselectAll()">
             <div id="certificate-canvas">
+                <img id="canvas-bg-img" alt="خلفية الشهادة" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; z-index: 0;">
                 <div class="guide-line-v" id="guide-v"></div>
                 <div class="guide-line-h" id="guide-h"></div>
             </div>
@@ -588,8 +592,10 @@
         let activeTemplateIndex = 0;
 
         const canvas = document.getElementById('certificate-canvas');
+        const canvasBgImg = document.getElementById('canvas-bg-img');
         const guideV = document.getElementById('guide-v');
         const guideH = document.getElementById('guide-h');
+        let currentTemplateUrl = CERTIFICATE_TEMPLATES[0];
 
         const categoryPresets = {
             students: {
@@ -670,7 +676,12 @@
         function saveHistory() {
             if (isRestoringHistory) return;
             const els = Array.from(canvas.querySelectorAll('.canvas-element')).map(el => el.outerHTML);
-            historyStack.push({ cls: canvas.className, bg: canvas.style.backgroundImage, html: els.join('') });
+            historyStack.push({
+                cls: canvas.className,
+                bgSrc: canvasBgImg.getAttribute('src') || '',
+                bgUrl: currentTemplateUrl,
+                html: els.join('')
+            });
             if (historyStack.length > 30) historyStack.shift();
             redoStack = [];
         }
@@ -678,7 +689,11 @@
         function restoreSnapshot(snap) {
             isRestoringHistory = true;
             canvas.className = snap.cls;
-            canvas.style.backgroundImage = snap.bg;
+            if (snap.bgSrc) {
+                canvasBgImg.removeAttribute('crossorigin');
+                canvasBgImg.src = snap.bgSrc;
+                currentTemplateUrl = snap.bgUrl || snap.bgSrc;
+            }
             canvas.querySelectorAll('.canvas-element').forEach(e => e.remove());
             canvas.insertAdjacentHTML('beforeend', snap.html);
             canvas.querySelectorAll('.canvas-element').forEach(el => {
@@ -751,10 +766,11 @@
             const url = CERTIFICATE_TEMPLATES[index];
             if (!url) return;
             activeTemplateIndex = index;
+            currentTemplateUrl = url;
             canvas.className = '';
-            canvas.style.backgroundImage = `url('${url}')`;
-            canvas.style.backgroundSize = '100% 100%';
-            canvas.style.backgroundPosition = 'center';
+            canvas.style.backgroundImage = 'none';
+            canvasBgImg.removeAttribute('crossorigin');
+            canvasBgImg.src = url;
             document.querySelectorAll('.tpl-card').forEach(btn => {
                 btn.classList.toggle('active', Number(btn.dataset.tplIdx) === index);
             });
@@ -767,10 +783,11 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(ev) {
+                currentTemplateUrl = ev.target.result;
                 canvas.className = '';
-                canvas.style.backgroundImage = `url('${ev.target.result}')`;
-                canvas.style.backgroundSize = '100% 100%';
-                canvas.style.backgroundPosition = 'center';
+                canvas.style.backgroundImage = 'none';
+                canvasBgImg.removeAttribute('crossorigin');
+                canvasBgImg.src = ev.target.result;
                 document.querySelectorAll('.tpl-card').forEach(btn => btn.classList.remove('active'));
                 saveHistory();
                 showToast('تم رفع القالب المخصص بنجاح!');
@@ -1247,17 +1264,75 @@
             return name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'certificate';
         }
 
+        async function loadImageAsDataUrl(url) {
+            if (!url || url.startsWith('data:')) return url;
+            try {
+                const res = await fetch(url, { mode: 'cors' });
+                if (!res.ok) throw new Error('Network error');
+                const blob = await res.blob();
+                return await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+            } catch (err) {
+                return url;
+            }
+        }
+
+        function waitForImageLoad(imgEl) {
+            return new Promise((resolve) => {
+                if (!imgEl || !imgEl.getAttribute('src')) return resolve();
+                if (imgEl.complete && imgEl.naturalWidth > 0) return resolve();
+                const done = () => {
+                    imgEl.removeEventListener('load', done);
+                    imgEl.removeEventListener('error', done);
+                    resolve();
+                };
+                imgEl.addEventListener('load', done);
+                imgEl.addEventListener('error', done);
+                setTimeout(done, 4000);
+            });
+        }
+
         async function renderCanvasImage() {
             deselectAll();
             const prevTransform = canvas.style.transform;
+            const originalSrc = canvasBgImg.getAttribute('src') || currentTemplateUrl;
             canvas.style.transform = 'scale(1)';
-            await new Promise(r => requestAnimationFrame(r));
+
             try {
-                return await html2canvas(canvas, { scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' });
+                if (originalSrc && !originalSrc.startsWith('data:')) {
+                    const dataUrl = await loadImageAsDataUrl(originalSrc);
+                    if (dataUrl && dataUrl.startsWith('data:')) {
+                        canvasBgImg.removeAttribute('crossorigin');
+                        canvasBgImg.src = dataUrl;
+                    } else {
+                        canvasBgImg.removeAttribute('crossorigin');
+                        canvasBgImg.src = originalSrc;
+                    }
+                }
+                await waitForImageLoad(canvasBgImg);
+                await new Promise(r => requestAnimationFrame(r));
+
+                const rendered = await html2canvas(canvas, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff'
+                });
+                // اختبار ما إذا كان الكانفس ملوثاً بقيود CORS قبل الإرجاع
+                rendered.toDataURL('image/png');
+                return rendered;
             } catch (err) {
-                showToast('خادم الصورة قد يمنع الحفظ المباشر، استخدم زر "طباعة A4" لحفظ PDF');
+                showToast('قيود CORS في خادم الصورة منعت التصدير المباشر. استخدم زر "طباعة/حفظ جميع الشهادات كـ PDF (الأكثر ضماناً)"');
                 return null;
             } finally {
+                if (originalSrc && canvasBgImg.getAttribute('src') !== originalSrc) {
+                    canvasBgImg.removeAttribute('crossorigin');
+                    canvasBgImg.src = originalSrc;
+                }
                 canvas.style.transform = prevTransform;
             }
         }
@@ -1266,11 +1341,15 @@
             showToast('جاري تجهيز الصورة...');
             const rendered = await renderCanvasImage();
             if (!rendered) return;
-            const link = document.createElement('a');
-            link.download = 'certificate.png';
-            link.href = rendered.toDataURL('image/png');
-            link.click();
-            showToast('تم تحميل الشهادة بنجاح!');
+            try {
+                const link = document.createElement('a');
+                link.download = 'certificate.png';
+                link.href = rendered.toDataURL('image/png');
+                link.click();
+                showToast('تم تحميل الشهادة بنجاح!');
+            } catch (err) {
+                showToast('تعذّر الحفظ بسبب CORS، استخدم زر "طباعة A4" لحفظ PDF');
+            }
         }
 
         async function downloadAllBatchZIP() {
@@ -1282,8 +1361,13 @@
                 showToast(`جاري تجهيز (${i + 1}/${batchNames.length})...`);
                 const rendered = await renderCanvasImage();
                 if (!rendered) return;
-                const base64 = rendered.toDataURL('image/png').split(',')[1];
-                zip.file(`${i + 1}-${sanitizeFileName(batchNames[i])}.png`, base64, { base64: true });
+                try {
+                    const base64 = rendered.toDataURL('image/png').split(',')[1];
+                    zip.file(`${i + 1}-${sanitizeFileName(batchNames[i])}.png`, base64, { base64: true });
+                } catch (err) {
+                    showToast('تعذّر التصدير بسبب CORS، استخدم زر الطباعة/الحفظ الجماعي كـ PDF');
+                    return;
+                }
             }
             const blob = await zip.generateAsync({ type: 'blob' });
             const link = document.createElement('a');
@@ -1303,12 +1387,101 @@
                 showToast(`جاري تجهيز PDF (${i + 1}/${batchNames.length})...`);
                 const rendered = await renderCanvasImage();
                 if (!rendered) return;
-                const imgData = rendered.toDataURL('image/jpeg', 0.92);
-                if (i > 0) pdf.addPage('a4', 'landscape');
-                pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210);
+                try {
+                    const imgData = rendered.toDataURL('image/jpeg', 0.92);
+                    if (i > 0) pdf.addPage('a4', 'landscape');
+                    pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210);
+                } catch (err) {
+                    showToast('تعذّر التصدير بسبب CORS، استخدم زر الطباعة/الحفظ الجماعي كـ PDF');
+                    return;
+                }
             }
             pdf.save('certificates.pdf');
             showToast('تم تحميل ملف PDF بنجاح!');
+        }
+
+        function printAllBatchPDF() {
+            if (!batchNames.length) return showToast('يرجى تجهيز قائمة الأسماء أولاً');
+            deselectAll();
+            const originalIndex = batchIndex;
+            const fontLinks = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+                .map(l => l.outerHTML)
+                .join('\n');
+
+            const pagesHtml = batchNames.map(name => {
+                const clone = canvas.cloneNode(true);
+                clone.removeAttribute('id');
+                clone.style.transform = 'none';
+                clone.style.boxShadow = 'none';
+                clone.style.margin = '0';
+                const nameEl = clone.querySelector('[data-role="recipient-name"] div[contenteditable]');
+                if (nameEl) nameEl.innerText = name;
+                clone.querySelectorAll('.resize-handle, .text-resize-handle, .element-delete-btn, .guide-line-v, .guide-line-h').forEach(el => el.remove());
+                clone.querySelectorAll('.canvas-element').forEach(el => {
+                    el.classList.remove('selected');
+                    el.style.border = 'none';
+                    el.style.background = 'transparent';
+                });
+                const cloneBg = clone.querySelector('#canvas-bg-img');
+                if (cloneBg) cloneBg.removeAttribute('id');
+                return `<div class="print-page">${clone.outerHTML}</div>`;
+            }).join('\n');
+
+            batchIndex = originalIndex;
+            applyBatchName();
+
+            const printWin = window.open('', '_blank');
+            if (!printWin) {
+                return showToast('يرجى السماح بالنوافذ المنبثقة لفتح نافذة طباعة/حفظ جميع الشهادات');
+            }
+
+            printWin.document.write(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>طباعة جميع الشهادات (${batchNames.length})</title>
+    ${fontLinks}
+    <style>
+        @page { size: A4 landscape; margin: 0; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        html, body { margin: 0; padding: 0; background: #e2e8f0; font-family: 'Cairo', sans-serif; }
+        .print-page {
+            width: 297mm;
+            height: 210mm;
+            overflow: hidden;
+            position: relative;
+            background: #ffffff;
+            margin: 0 auto 12px;
+            page-break-after: always;
+            break-after: page;
+        }
+        .print-page:last-child { page-break-after: auto; break-after: auto; }
+        .print-page > div {
+            width: 1123px !important;
+            height: 794px !important;
+            transform: scale(1) !important;
+            position: relative !important;
+            overflow: hidden !important;
+        }
+        @media print {
+            body { background: #ffffff; }
+            .print-page { margin: 0; }
+        }
+    </style>
+</head>
+<body>
+    ${pagesHtml}
+    <script>
+        window.onload = function() {
+            const imgs = Array.from(document.images);
+            Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })))
+                .then(() => setTimeout(() => window.print(), 400));
+        };
+    <\/script>
+</body>
+</html>`);
+            printWin.document.close();
+            showToast(`تم تجهيز ${batchNames.length} شهادة للطباعة أو الحفظ كـ PDF`);
         }
 
         function printCertificate() {
