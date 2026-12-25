@@ -55,6 +55,7 @@
             transition: border-color 0.15s ease;
             box-sizing: border-box;
             padding: 4px 8px;
+            z-index: 10;
         }
         .canvas-element:hover {
             border-color: rgba(59, 130, 246, 0.55);
@@ -62,6 +63,7 @@
         .canvas-element.selected {
             border-color: #2563eb;
             background-color: rgba(37, 99, 235, 0.04);
+            z-index: 20;
         }
         .element-delete-btn {
             position: absolute;
@@ -101,6 +103,30 @@
         .canvas-element.selected .resize-handle {
             display: block;
         }
+        /* مقابض التحكم بحجم مربع النص من جميع الاتجاهات */
+        .text-resize-handle {
+            position: absolute;
+            background: #2563eb;
+            border: 2px solid #ffffff;
+            border-radius: 9999px;
+            display: none;
+            z-index: 50;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        }
+        .canvas-element.selected .text-resize-handle {
+            display: block;
+        }
+        .text-resize-handle.corner { width: 12px; height: 12px; }
+        .text-resize-handle.side-h { width: 8px; height: 24px; border-radius: 4px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+        .text-resize-handle.side-v { width: 24px; height: 8px; border-radius: 4px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+        .text-resize-handle.tl { top: -6px; left: -6px; cursor: nwse-resize; }
+        .text-resize-handle.tr { top: -6px; right: -6px; cursor: nesw-resize; }
+        .text-resize-handle.bl { bottom: -6px; left: -6px; cursor: nesw-resize; }
+        .text-resize-handle.br { bottom: -6px; right: -6px; cursor: nwse-resize; }
+        .text-resize-handle.l { left: -5px; }
+        .text-resize-handle.r { right: -5px; }
+        .text-resize-handle.t { top: -5px; }
+        .text-resize-handle.b { bottom: -5px; }
         .guide-line-v {
             position: absolute;
             top: 0;
@@ -134,130 +160,29 @@
             font-weight: 800;
         }
         /* قوالب جاهزة احترافية */
-        .tpl-royal-gold {
-            background: linear-gradient(135deg, #fffdf5 0%, #fef9e7 100%);
-            border: 18px solid #0f172a;
-        }
-        .tpl-royal-gold::before {
-            content: '';
-            position: absolute;
-            inset: 14px;
-            border: 3px solid #d4af37;
-            pointer-events: none;
-        }
-        .tpl-royal-gold::after {
-            content: '';
-            position: absolute;
-            inset: 22px;
-            border: 1px solid #d4af37;
-            pointer-events: none;
-        }
-        .tpl-modern-blue {
-            background: #ffffff;
-            border: 16px solid #1e3a8a;
-        }
-        .tpl-modern-blue::before {
-            content: '';
-            position: absolute;
-            inset: 14px;
-            border: 2px solid #3b82f6;
-            pointer-events: none;
-        }
-        .tpl-emerald {
-            background: #f6fdf9;
-            border: 16px solid #065f46;
-        }
-        .tpl-emerald::before {
-            content: '';
-            position: absolute;
-            inset: 14px;
-            border: 2.5px solid #d4af37;
-            pointer-events: none;
-        }
-        .tpl-maroon-gold {
-            background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%);
-            border: 16px solid #5c0b1e;
-        }
-        .tpl-maroon-gold::before {
-            content: '';
-            position: absolute;
-            inset: 14px;
-            border: 3px solid #f5c242;
-            pointer-events: none;
-        }
-        .tpl-teal-modern {
-            background: #ffffff;
-            border: 20px solid #4c7c7f;
-        }
-        .tpl-teal-modern::before {
-            content: '';
-            position: absolute;
-            inset: 12px;
-            border: 2px solid #cbd5e1;
-            pointer-events: none;
-        }
-        .tpl-navy-gold {
-            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-            border: 18px solid #0d1b4c;
-        }
-        .tpl-navy-gold::before {
-            content: '';
-            position: absolute;
-            inset: 14px;
-            border: 3px solid #eab308;
-            pointer-events: none;
-        }
-        .tpl-kids-joy {
-            background: linear-gradient(135deg, #fff1f2 0%, #fefce8 50%, #eff6ff 100%);
-            border: 16px solid #ec4899;
-        }
-        .tpl-kids-joy::before {
-            content: '';
-            position: absolute;
-            inset: 14px;
-            border: 3px dashed #3b82f6;
-            pointer-events: none;
-        }
-        .tpl-purple-elite {
-            background: #ffffff;
-            border: 18px solid #4c1d95;
-        }
-        .tpl-purple-elite::before {
-            content: '';
-            position: absolute;
-            inset: 14px;
-            border: 3px solid #f59e0b;
-            pointer-events: none;
-        }
-        .tpl-black-gold {
-            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-            border: 14px solid #111827;
-        }
-        .tpl-black-gold::before {
-            content: '';
-            position: absolute;
-            inset: 12px;
-            border: 4px solid #d4af37;
-            pointer-events: none;
-        }
-        /* قوالب إضافية بأشكال هندسية وزخرفية مميزة */
-        .tpl-wave-gold {
-            background: linear-gradient(135deg, #fffdf9 0%, #f8fafc 100%);
-            border: 2px solid #e2e8f0;
-        }
-        .tpl-diagonal-maroon {
-            background: #ffffff;
-            border: 10px solid #4c0519;
-        }
-        .tpl-ribbon-blue {
-            background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
-            border: 3px solid #1e3a8a;
-        }
-        .tpl-geometric-teal {
-            background: #f0fdfa;
-            border: 12px solid #115e59;
-        }
-        /* قوالب إضافية مطابقة للصور المرفقة بأشكال مختلفة */
+        .tpl-royal-gold { background: linear-gradient(135deg, #fffdf5 0%, #fef9e7 100%); border: 18px solid #0f172a; }
+        .tpl-royal-gold::before { content: ''; position: absolute; inset: 14px; border: 3px solid #d4af37; pointer-events: none; }
+        .tpl-royal-gold::after { content: ''; position: absolute; inset: 22px; border: 1px solid #d4af37; pointer-events: none; }
+        .tpl-modern-blue { background: #ffffff; border: 16px solid #1e3a8a; }
+        .tpl-modern-blue::before { content: ''; position: absolute; inset: 14px; border: 2px solid #3b82f6; pointer-events: none; }
+        .tpl-emerald { background: #f6fdf9; border: 16px solid #065f46; }
+        .tpl-emerald::before { content: ''; position: absolute; inset: 14px; border: 2.5px solid #d4af37; pointer-events: none; }
+        .tpl-maroon-gold { background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%); border: 16px solid #5c0b1e; }
+        .tpl-maroon-gold::before { content: ''; position: absolute; inset: 14px; border: 3px solid #f5c242; pointer-events: none; }
+        .tpl-teal-modern { background: #ffffff; border: 20px solid #4c7c7f; }
+        .tpl-teal-modern::before { content: ''; position: absolute; inset: 12px; border: 2px solid #cbd5e1; pointer-events: none; }
+        .tpl-navy-gold { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 18px solid #0d1b4c; }
+        .tpl-navy-gold::before { content: ''; position: absolute; inset: 14px; border: 3px solid #eab308; pointer-events: none; }
+        .tpl-kids-joy { background: linear-gradient(135deg, #fff1f2 0%, #fefce8 50%, #eff6ff 100%); border: 16px solid #ec4899; }
+        .tpl-kids-joy::before { content: ''; position: absolute; inset: 14px; border: 3px dashed #3b82f6; pointer-events: none; }
+        .tpl-purple-elite { background: #ffffff; border: 18px solid #4c1d95; }
+        .tpl-purple-elite::before { content: ''; position: absolute; inset: 14px; border: 3px solid #f59e0b; pointer-events: none; }
+        .tpl-black-gold { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 14px solid #111827; }
+        .tpl-black-gold::before { content: ''; position: absolute; inset: 12px; border: 4px solid #d4af37; pointer-events: none; }
+        .tpl-wave-gold { background: linear-gradient(135deg, #fffdf9 0%, #f8fafc 100%); border: 2px solid #e2e8f0; }
+        .tpl-diagonal-maroon { background: #ffffff; border: 10px solid #4c0519; }
+        .tpl-ribbon-blue { background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%); border: 3px solid #1e3a8a; }
+        .tpl-geometric-teal { background: #f0fdfa; border: 12px solid #115e59; }
         .tpl-purple-ribbons { background: #ffffff; border: 1px solid #e2e8f0; }
         .tpl-navy-diamonds { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #e2e8f0; }
         .tpl-navy-sash-seal { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #e2e8f0; }
@@ -268,12 +193,10 @@
         .tpl-petrol-greek { background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 50%, #e2e8f0 100%); border: 1px solid #cbd5e1; }
         .tpl-3d-cubes { background: #ffffff; border: 1px solid #e2e8f0; }
         .tpl-navy-chevron-gold { background: #ffffff; border: 1px solid #e2e8f0; }
+
         /* إعدادات الطباعة */
         @media print {
-            @page {
-                size: A4 landscape;
-                margin: 0;
-            }
+            @page { size: A4 landscape; margin: 0; }
             html, body {
                 width: 297mm !important;
                 height: 210mm !important;
@@ -299,7 +222,7 @@
                 margin: 0 !important;
             }
             .canvas-element { border: none !important; background: transparent !important; }
-            .resize-handle, .element-delete-btn, .guide-line-v, .guide-line-h { display: none !important; }
+            .resize-handle, .text-resize-handle, .element-delete-btn, .guide-line-v, .guide-line-h { display: none !important; }
         }
         @media (max-width: 767px) {
             body { overflow-y: auto; }
@@ -548,7 +471,6 @@
                             </select>
                         </div>
 
-                        <!-- حجم الخط مع أزرار + و - -->
                         <div>
                             <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
                                 <span>حجم الخط</span>
@@ -561,7 +483,6 @@
                             </div>
                         </div>
 
-                        <!-- تباعد الأسطر مع أزرار + و - -->
                         <div>
                             <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
                                 <span>تباعد الأسطر</span>
@@ -574,7 +495,6 @@
                             </div>
                         </div>
 
-                        <!-- الشفافية مع أزرار + و - -->
                         <div>
                             <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
                                 <span>الشفافية</span>
@@ -776,13 +696,15 @@
             applyCategory('students');
             window.addEventListener('resize', autoFitZoom);
             document.addEventListener('keydown', (e) => {
-                if ((e.key === 'Delete' || e.key === 'Backspace') && selectedElement && !document.activeElement.isContentEditable && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') {
+                const active = document.activeElement;
+                const isTyping = active && (active.isContentEditable || active.tagName === 'TEXTAREA' || active.tagName === 'INPUT' || active.tagName === 'SELECT');
+                if ((e.key === 'Delete' || e.key === 'Backspace') && selectedElement && !isTyping) {
                     e.preventDefault();
                     deleteSelected();
-                } else if (e.ctrlKey && e.key.toLowerCase() === 'z') {
+                } else if (e.ctrlKey && e.key.toLowerCase() === 'z' && !isTyping) {
                     e.preventDefault();
                     undoAction();
-                } else if (e.ctrlKey && e.key.toLowerCase() === 'y') {
+                } else if (e.ctrlKey && e.key.toLowerCase() === 'y' && !isTyping) {
                     e.preventDefault();
                     redoAction();
                 }
@@ -795,6 +717,13 @@
             t.classList.remove('opacity-0');
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2600);
+        }
+
+        function rgbToHex(rgb) {
+            if (!rgb || rgb.startsWith('#')) return rgb || '#1e293b';
+            const match = rgb.match(/\d+/g);
+            if (!match || match.length < 3) return '#1e293b';
+            return '#' + match.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('');
         }
 
         function saveHistory() {
@@ -811,10 +740,34 @@
             canvas.style.backgroundImage = snap.bg;
             canvas.querySelectorAll('.canvas-element').forEach(e => e.remove());
             canvas.insertAdjacentHTML('beforeend', snap.html);
-            canvas.querySelectorAll('.canvas-element').forEach(el => attachElementEvents(el));
+            canvas.querySelectorAll('.canvas-element').forEach(el => {
+                attachElementEvents(el);
+                rebindControls(el);
+            });
             deselectAll();
             updateLayersList();
             isRestoringHistory = false;
+        }
+
+        function rebindControls(el) {
+            const content = el.querySelector('[contenteditable]');
+            if (content) {
+                content.addEventListener('blur', () => { saveHistory(); updateLayersList(); });
+            }
+            const delBtn = el.querySelector('.element-delete-btn');
+            if (delBtn) {
+                delBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    el.remove();
+                    if (selectedElement === el) deselectAll();
+                    saveHistory();
+                    updateLayersList();
+                    showToast('تم حذف العنصر');
+                };
+            }
+            el.querySelectorAll('.text-resize-handle').forEach(h => bindTextResizeHandle(el, h, h.dataset.dir));
+            const imgHandle = el.querySelector('.resize-handle');
+            if (imgHandle) bindImageResizeHandle(el, imgHandle);
         }
 
         function undoAction() {
@@ -944,132 +897,108 @@
             content.addEventListener('blur', () => { saveHistory(); updateLayersList(); });
 
             el.appendChild(content);
+            addTextResizeHandles(el);
             addDeleteButton(el);
             canvas.appendChild(el);
             attachElementEvents(el);
             return el;
         }
 
-        function uploadImageElement(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                elementCounter++;
-                const el = document.createElement('div');
-                el.className = 'canvas-element';
-                el.id = 'el-' + elementCounter;
-                el.dataset.type = 'image';
-                el.dataset.rotate = '0';
-                el.style.top = '12%';
-                el.style.left = '12%';
-                el.style.width = '120px';
-
-                const img = document.createElement('img');
-                img.src = ev.target.result;
-                img.className = 'w-full h-auto block pointer-events-none';
-                img.style.borderRadius = '0px';
-
-                const handle = document.createElement('div');
-                handle.className = 'resize-handle';
-                attachResizeEvent(el, handle);
-
-                el.appendChild(img);
-                el.appendChild(handle);
-                addDeleteButton(el);
-                canvas.appendChild(el);
-                attachElementEvents(el);
+        function bindTextResizeHandle(el, h, dir) {
+            const onStart = (ev, isTouch) => {
+                ev.stopPropagation();
+                if (!isTouch) ev.preventDefault();
                 selectElement(el);
-                switchTab('style');
-                saveHistory();
-                updateLayersList();
-                showToast('تمت إضافة الشعار / الصورة بنجاح');
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function addDeleteButton(el) {
-            const del = document.createElement('button');
-            del.className = 'element-delete-btn';
-            del.title = 'حذف العنصر';
-            del.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
-            del.addEventListener('click', (e) => {
-                e.stopPropagation();
-                el.remove();
-                if (selectedElement === el) deselectAll();
-                saveHistory();
-                updateLayersList();
-                showToast('تم حذف العنصر');
-            });
-            el.appendChild(del);
-        }
-
-        function attachElementEvents(el) {
-            el.addEventListener('mousedown', (e) => {
-                if (e.target.classList.contains('resize-handle') || e.target.closest('.element-delete-btn')) return;
-                selectElement(el);
-                startDrag(e, el);
-            });
-            el.addEventListener('touchstart', (e) => {
-                if (e.target.classList.contains('resize-handle') || e.target.closest('.element-delete-btn')) return;
-                selectElement(el);
-                startDrag(e.touches[0], el, true);
-            }, { passive: true });
-        }
-
-        function startDrag(startEvt, el, isTouch = false) {
-            const rect = canvas.getBoundingClientRect();
-            const startX = startEvt.clientX;
-            const startY = startEvt.clientY;
-            const origLeft = el.offsetLeft;
-            const origTop = el.offsetTop;
-
-            function onMove(ev) {
                 const pt = isTouch ? ev.touches[0] : ev;
-                const dx = (pt.clientX - startX) / currentZoom;
-                const dy = (pt.clientY - startY) / currentZoom;
-                let newLeft = origLeft + dx;
-                let newTop = origTop + dy;
-
-                const centerDiff = Math.abs((newLeft) - canvas.offsetWidth / 2);
-                guideV.style.display = centerDiff < 12 ? 'block' : 'none';
-                guideH.style.display = Math.abs((newTop + el.offsetHeight / 2) - canvas.offsetHeight / 2) < 12 ? 'block' : 'none';
-
-                el.style.left = ((newLeft / rect.width) * currentZoom * 100) + '%';
-                el.style.top = ((newTop / canvas.offsetHeight) * 100) + '%';
-            }
-
-            function onUp() {
-                guideV.style.display = 'none';
-                guideH.style.display = 'none';
-                document.removeEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
-                document.removeEventListener(isTouch ? 'touchend' : 'mouseup', onUp);
-                saveHistory();
-            }
-
-            document.addEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
-            document.addEventListener(isTouch ? 'touchend' : 'mouseup', onUp);
-        }
-
-        function attachResizeEvent(el, handle) {
-            handle.addEventListener('mousedown', (e) => {
-                e.stopPropagation();
-                const startX = e.clientX;
+                const startX = pt.clientX;
+                const startY = pt.clientY;
                 const startW = el.offsetWidth;
-                function onMove(ev) {
-                    const newW = Math.max(30, startW + (ev.clientX - startX) / currentZoom);
-                    el.style.width = newW + 'px';
-                    document.getElementById('ctrl-img-width').value = Math.round(newW);
-                    document.getElementById('val-img-width').textContent = Math.round(newW) + 'px';
+                const startFS = parseFloat(el.style.fontSize) || 24;
+
+                function onMove(moveEv) {
+                    const mPt = isTouch ? moveEv.touches[0] : moveEv;
+                    const dx = (mPt.clientX - startX) / currentZoom;
+                    const dy = (mPt.clientY - startY) / currentZoom;
+
+                    if (dir === 'l' || dir === 'r') {
+                        const delta = dir === 'r' ? dx * 2 : -dx * 2;
+                        const newW = Math.max(80, startW + delta);
+                        el.style.width = newW + 'px';
+                        el.style.maxWidth = 'none';
+                    } else if (dir === 't' || dir === 'b') {
+                        const delta = dir === 'b' ? dy : -dy;
+                        const newFS = Math.min(120, Math.max(10, Math.round(startFS + delta * 0.45)));
+                        el.style.fontSize = newFS + 'px';
+                        document.getElementById('ctrl-font-size').value = newFS;
+                        document.getElementById('val-font-size').textContent = newFS + 'px';
+                    } else {
+                        const signX = (dir === 'tr' || dir === 'br') ? 1 : -1;
+                        const newW = Math.max(80, startW + dx * signX * 2);
+                        el.style.width = newW + 'px';
+                        const signY = (dir === 'bl' || dir === 'br') ? 1 : -1;
+                        const newFS = Math.min(120, Math.max(10, Math.round(startFS + (dy * signY) * 0.35)));
+                        el.style.fontSize = newFS + 'px';
+                        document.getElementById('ctrl-font-size').value = newFS;
+                        document.getElementById('val-font-size').textContent = newFS + 'px';
+                    }
                 }
+
                 function onUp() {
-                    document.removeEventListener('mousemove', onMove);
-                    document.removeEventListener('mouseup', onUp);
+                    document.removeEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
+                    document.removeEventListener(isTouch ? 'touchend' : 'mouseup', onUp);
                     saveHistory();
                 }
-                document.addEventListener('mousemove', onMove);
-                document.addEventListener('mouseup', onUp);
+
+                document.addEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
+                document.addEventListener(isTouch ? 'touchend' : 'mouseup', onUp);
+            };
+
+            h.onmousedown = (ev) => onStart(ev, false);
+            h.ontouchstart = (ev) => onStart(ev, true);
+        }
+
+        function addTextResizeHandles(el) {
+            const dirs = ['tl', 'tr', 'bl', 'br', 'l', 'r', 't', 'b'];
+            dirs.forEach(dir => {
+                const h = document.createElement('div');
+                const typeClass = (dir.length === 2) ? 'corner' : ((dir === 'l' || dir === 'r') ? 'side-h' : 'side-v');
+                h.className = `text-resize-handle ${typeClass} ${dir}`;
+                h.dataset.dir = dir;
+                bindTextResizeHandle(el, h, dir);
+                el.appendChild(h);
             });
+        }
+
+        function bindImageResizeHandle(el, handle) {
+            const onStart = (ev, isTouch) => {
+                ev.stopPropagation();
+                if (!isTouch) ev.preventDefault();
+                selectElement(el);
+                const pt = isTouch ? ev.touches[0] : ev;
+                const startX = pt.clientX;
+                const startW = el.offsetWidth;
+
+                function onMove(moveEv) {
+                    const mPt = isTouch ? moveEv.touches[0] : moveEv;
+                    const dx = (mPt.clientX - startX) / currentZoom;
+                    const newW = Math.min(520, Math.max(30, Math.round(startW + dx)));
+                    el.style.width = newW + 'px';
+                    document.getElementById('ctrl-img-width').value = newW;
+                    document.getElementById('val-img-width').textContent = newW + 'px';
+                }
+
+                function onUp() {
+                    document.removeEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
+                    document.removeEventListener(isTouch ? 'touchend' : 'mouseup', onUp);
+                    saveHistory();
+                }
+
+                document.addEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
+                document.addEventListener(isTouch ? 'touchend' : 'mouseup', onUp);
+            };
+
+            handle.onmousedown = (ev) => onStart(ev, false);
+            handle.ontouchstart = (ev) => onStart(ev, true);
         }
 
         function selectElement(el) {
@@ -1092,13 +1021,134 @@
                 const op = parseFloat(el.style.opacity || 1);
                 document.getElementById('ctrl-opacity').value = op;
                 document.getElementById('val-opacity').textContent = Math.round(op * 100) + '%';
+                document.getElementById('ctrl-color').value = rgbToHex(el.style.color);
             } else {
                 document.getElementById('text-style-controls').classList.add('hidden');
                 document.getElementById('image-style-controls').classList.remove('hidden');
                 const w = parseInt(el.style.width) || 120;
                 document.getElementById('ctrl-img-width').value = w;
                 document.getElementById('val-img-width').textContent = w + 'px';
+                const rot = parseInt(el.dataset.rotate || 0);
+                document.getElementById('ctrl-img-rotate').value = rot;
+                document.getElementById('val-img-rotate').textContent = rot + '°';
+                const img = el.querySelector('img');
+                const rad = parseInt(img?.style.borderRadius) || 0;
+                document.getElementById('ctrl-img-radius').value = rad;
+                document.getElementById('val-img-radius').textContent = rad + 'px';
+                const iop = parseFloat(img?.style.opacity || 1);
+                document.getElementById('ctrl-img-opacity').value = iop;
+                document.getElementById('val-img-opacity').textContent = Math.round(iop * 100) + '%';
             }
+        }
+
+        function addDeleteButton(el) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'element-delete-btn';
+            btn.title = 'حذف العنصر';
+            btn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                el.remove();
+                if (selectedElement === el) deselectAll();
+                saveHistory();
+                updateLayersList();
+                showToast('تم حذف العنصر');
+            });
+            el.appendChild(btn);
+        }
+
+        function startDrag(ev, el, isTouch = false) {
+            const startX = ev.clientX;
+            const startY = ev.clientY;
+            const startLeft = el.offsetLeft;
+            const startTop = el.offsetTop;
+
+            function onMove(moveEv) {
+                const pt = isTouch ? moveEv.touches[0] : moveEv;
+                const dx = (pt.clientX - startX) / currentZoom;
+                const dy = (pt.clientY - startY) / currentZoom;
+                let newLeftPct = ((startLeft + dx) / canvas.offsetWidth) * 100;
+                let newTopPct = ((startTop + dy) / canvas.offsetHeight) * 100;
+
+                if (Math.abs(newLeftPct - 50) < 1.2) {
+                    newLeftPct = 50;
+                    guideV.style.display = 'block';
+                } else {
+                    guideV.style.display = 'none';
+                }
+                if (Math.abs(newTopPct - 50) < 1.2) {
+                    newTopPct = 50;
+                    guideH.style.display = 'block';
+                } else {
+                    guideH.style.display = 'none';
+                }
+
+                el.style.left = newLeftPct + '%';
+                el.style.top = newTopPct + '%';
+            }
+
+            function onUp() {
+                guideV.style.display = 'none';
+                guideH.style.display = 'none';
+                document.removeEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
+                document.removeEventListener(isTouch ? 'touchend' : 'mouseup', onUp);
+                saveHistory();
+            }
+
+            document.addEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
+            document.addEventListener(isTouch ? 'touchend' : 'mouseup', onUp);
+        }
+
+        function uploadImageElement(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                elementCounter++;
+                const el = document.createElement('div');
+                el.className = 'canvas-element';
+                el.id = 'el-' + elementCounter;
+                el.dataset.type = 'image';
+                el.dataset.rotate = '0';
+                el.style.top = '12%';
+                el.style.left = '15%';
+                el.style.width = '120px';
+
+                const img = document.createElement('img');
+                img.src = ev.target.result;
+                img.style.width = '100%';
+                img.style.height = 'auto';
+                img.style.pointerEvents = 'none';
+                el.appendChild(img);
+
+                const handle = document.createElement('div');
+                handle.className = 'resize-handle';
+                bindImageResizeHandle(el, handle);
+                el.appendChild(handle);
+
+                addDeleteButton(el);
+                canvas.appendChild(el);
+                attachElementEvents(el);
+                selectElement(el);
+                saveHistory();
+                updateLayersList();
+                showToast('تمت إضافة الصورة بنجاح');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function attachElementEvents(el) {
+            el.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('resize-handle') || e.target.classList.contains('text-resize-handle') || e.target.closest('.element-delete-btn') || e.target.isContentEditable) return;
+                selectElement(el);
+                startDrag(e, el);
+            });
+            el.addEventListener('touchstart', (e) => {
+                if (e.target.classList.contains('resize-handle') || e.target.classList.contains('text-resize-handle') || e.target.closest('.element-delete-btn') || e.target.isContentEditable) return;
+                selectElement(el);
+                startDrag(e.touches[0], el, true);
+            }, { passive: true });
         }
 
         function deselectAll() {
@@ -1260,11 +1310,16 @@
             applyBatchName();
         }
 
+        function sanitizeFileName(name) {
+            return name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'certificate';
+        }
+
         async function renderCanvasImage() {
             deselectAll();
             const prevTransform = canvas.style.transform;
             canvas.style.transform = 'scale(1)';
-            const rendered = await html2canvas(canvas, { scale: 2, useCORS: true });
+            await new Promise(r => requestAnimationFrame(r));
+            const rendered = await html2canvas(canvas, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
             canvas.style.transform = prevTransform;
             return rendered;
         }
@@ -1288,7 +1343,7 @@
                 showToast(`جاري تجهيز (${i + 1}/${batchNames.length})...`);
                 const rendered = await renderCanvasImage();
                 const base64 = rendered.toDataURL('image/png').split(',')[1];
-                zip.file(`${i + 1}-${batchNames[i]}.png`, base64, { base64: true });
+                zip.file(`${i + 1}-${sanitizeFileName(batchNames[i])}.png`, base64, { base64: true });
             }
             const blob = await zip.generateAsync({ type: 'blob' });
             const link = document.createElement('a');
