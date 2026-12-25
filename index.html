@@ -43,6 +43,9 @@
             flex-shrink: 0;
             position: relative;
             background-color: #ffffff;
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
             box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
             overflow: hidden;
             box-sizing: border-box;
@@ -159,40 +162,11 @@
             color: #0f172a;
             font-weight: 800;
         }
-        /* قوالب جاهزة احترافية */
-        .tpl-royal-gold { background: linear-gradient(135deg, #fffdf5 0%, #fef9e7 100%); border: 18px solid #0f172a; }
-        .tpl-royal-gold::before { content: ''; position: absolute; inset: 14px; border: 3px solid #d4af37; pointer-events: none; }
-        .tpl-royal-gold::after { content: ''; position: absolute; inset: 22px; border: 1px solid #d4af37; pointer-events: none; }
-        .tpl-modern-blue { background: #ffffff; border: 16px solid #1e3a8a; }
-        .tpl-modern-blue::before { content: ''; position: absolute; inset: 14px; border: 2px solid #3b82f6; pointer-events: none; }
-        .tpl-emerald { background: #f6fdf9; border: 16px solid #065f46; }
-        .tpl-emerald::before { content: ''; position: absolute; inset: 14px; border: 2.5px solid #d4af37; pointer-events: none; }
-        .tpl-maroon-gold { background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%); border: 16px solid #5c0b1e; }
-        .tpl-maroon-gold::before { content: ''; position: absolute; inset: 14px; border: 3px solid #f5c242; pointer-events: none; }
-        .tpl-teal-modern { background: #ffffff; border: 20px solid #4c7c7f; }
-        .tpl-teal-modern::before { content: ''; position: absolute; inset: 12px; border: 2px solid #cbd5e1; pointer-events: none; }
-        .tpl-navy-gold { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 18px solid #0d1b4c; }
-        .tpl-navy-gold::before { content: ''; position: absolute; inset: 14px; border: 3px solid #eab308; pointer-events: none; }
-        .tpl-kids-joy { background: linear-gradient(135deg, #fff1f2 0%, #fefce8 50%, #eff6ff 100%); border: 16px solid #ec4899; }
-        .tpl-kids-joy::before { content: ''; position: absolute; inset: 14px; border: 3px dashed #3b82f6; pointer-events: none; }
-        .tpl-purple-elite { background: #ffffff; border: 18px solid #4c1d95; }
-        .tpl-purple-elite::before { content: ''; position: absolute; inset: 14px; border: 3px solid #f59e0b; pointer-events: none; }
-        .tpl-black-gold { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 14px solid #111827; }
-        .tpl-black-gold::before { content: ''; position: absolute; inset: 12px; border: 4px solid #d4af37; pointer-events: none; }
-        .tpl-wave-gold { background: linear-gradient(135deg, #fffdf9 0%, #f8fafc 100%); border: 2px solid #e2e8f0; }
-        .tpl-diagonal-maroon { background: #ffffff; border: 10px solid #4c0519; }
-        .tpl-ribbon-blue { background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%); border: 3px solid #1e3a8a; }
-        .tpl-geometric-teal { background: #f0fdfa; border: 12px solid #115e59; }
-        .tpl-purple-ribbons { background: #ffffff; border: 1px solid #e2e8f0; }
-        .tpl-navy-diamonds { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #e2e8f0; }
-        .tpl-navy-sash-seal { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #e2e8f0; }
-        .tpl-navy-corner-gold { background: #ffffff; border: 1px solid #e2e8f0; }
-        .tpl-teal-slate-frame { background: #e5e7eb; border: 1px solid #cbd5e1; }
-        .tpl-black-circles-gold { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #e2e8f0; }
-        .tpl-navy-yellow-wave { background: #0f172a; border: 1px solid #0f172a; }
-        .tpl-petrol-greek { background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 50%, #e2e8f0 100%); border: 1px solid #cbd5e1; }
-        .tpl-3d-cubes { background: #ffffff; border: 1px solid #e2e8f0; }
-        .tpl-navy-chevron-gold { background: #ffffff; border: 1px solid #e2e8f0; }
+        .tpl-card.active {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 2px #f59e0b;
+            background-color: #fffbeb;
+        }
 
         /* إعدادات الطباعة */
         @media print {
@@ -329,101 +303,11 @@
                     </div>
 
                     <div class="space-y-2">
-                        <h3 class="text-xs font-extrabold text-slate-700">القوالب الجاهزة الاحترافية</h3>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <button onclick="setTemplate('tpl-royal-gold')" class="p-2 rounded-xl border-2 border-amber-400 bg-amber-50 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-4 border-slate-900 bg-amber-50 mb-1.5 flex items-center justify-center text-[10px] font-bold text-amber-800">ذهبي ملكي</div>
-                                <span class="text-[11px] font-bold">ملكي كلاسيكي ذهبي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-modern-blue')" class="p-2 rounded-xl border border-slate-200 hover:border-blue-500 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-4 border-blue-900 bg-white mb-1.5 flex items-center justify-center text-[10px] font-bold text-blue-800">أزرق عصري</div>
-                                <span class="text-[11px] font-bold">عصري أزرق أنيق</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-emerald')" class="p-2 rounded-xl border border-slate-200 hover:border-emerald-600 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-4 border-emerald-800 bg-emerald-50 mb-1.5 flex items-center justify-center text-[10px] font-bold text-emerald-800">زمردي</div>
-                                <span class="text-[11px] font-bold">أكاديمي زمردي فاخر</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-maroon-gold')" class="p-2 rounded-xl border border-slate-200 hover:border-rose-800 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-4 border-rose-950 bg-rose-50 mb-1.5 flex items-center justify-center text-[10px] font-bold text-rose-900">عنابي ذهبي</div>
-                                <span class="text-[11px] font-bold">فخامة عنابية</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-navy-gold')" class="p-2 rounded-xl border border-slate-200 hover:border-indigo-900 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-4 border-indigo-950 bg-slate-50 mb-1.5 flex items-center justify-center text-[10px] font-bold text-indigo-900">كحلي رسمي</div>
-                                <span class="text-[11px] font-bold">رسمي كحلي وذهبي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-teal-modern')" class="p-2 rounded-xl border border-slate-200 hover:border-teal-600 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-4 border-teal-700 bg-white mb-1.5 flex items-center justify-center text-[10px] font-bold text-teal-800">فيروزي</div>
-                                <span class="text-[11px] font-bold">هندسي فيروزي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-purple-elite')" class="p-2 rounded-xl border border-slate-200 hover:border-purple-700 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-4 border-purple-900 bg-white mb-1.5 flex items-center justify-center text-[10px] font-bold text-purple-900">بنفسجي</div>
-                                <span class="text-[11px] font-bold">بنفسجي نخبوي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-black-gold')" class="p-2 rounded-xl border border-slate-200 hover:border-slate-900 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-4 border-slate-900 bg-white mb-1.5 flex items-center justify-center text-[10px] font-bold text-slate-900">أسود وذهبي</div>
-                                <span class="text-[11px] font-bold">إطار أسود وذهبي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-wave-gold')" class="p-2 rounded-xl border border-slate-200 hover:border-amber-500 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-2 border-amber-400 bg-gradient-to-tr from-teal-700/15 via-white to-amber-400/25 mb-1.5 flex items-center justify-center text-[10px] font-bold text-teal-800">أمواج ذهبية</div>
-                                <span class="text-[11px] font-bold">أمواج ووسام ذهبي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-diagonal-maroon')" class="p-2 rounded-xl border border-slate-200 hover:border-rose-900 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-4 border-rose-950 bg-gradient-to-br from-rose-950/20 via-white to-amber-400/25 mb-1.5 flex items-center justify-center text-[10px] font-bold text-rose-950">زوايا عنابية</div>
-                                <span class="text-[11px] font-bold">هندسي عنابي مائل</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-ribbon-blue')" class="p-2 rounded-xl border border-slate-200 hover:border-blue-800 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-2 border-blue-900 bg-gradient-to-bl from-blue-900/20 via-white to-amber-300/30 mb-1.5 flex items-center justify-center text-[10px] font-bold text-blue-900">وشاح كحلي</div>
-                                <span class="text-[11px] font-bold">وشاح ووسام كحلي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-geometric-teal')" class="p-2 rounded-xl border border-slate-200 hover:border-teal-700 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg border-4 border-teal-800 bg-teal-50 mb-1.5 flex items-center justify-center text-[10px] font-bold text-teal-800">مثلثات فيروزية</div>
-                                <span class="text-[11px] font-bold">هندسي فيروزي فاخر</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-purple-ribbons')" class="p-2 rounded-xl border border-slate-200 hover:border-purple-800 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg bg-gradient-to-l from-purple-900 via-amber-200/40 to-white border border-purple-300 mb-1.5 flex items-center justify-center text-[10px] font-bold text-purple-950">أشرطة بنفسجية</div>
-                                <span class="text-[11px] font-bold">بنفسجي وأشرطة ذهبية</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-navy-diamonds')" class="p-2 rounded-xl border border-slate-200 hover:border-yellow-500 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg bg-gradient-to-tr from-amber-300/40 via-white to-slate-900/20 border border-slate-300 mb-1.5 flex items-center justify-center text-[10px] font-bold text-slate-900">معينات كحلية</div>
-                                <span class="text-[11px] font-bold">معينات كحلي وأصفر</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-navy-sash-seal')" class="p-2 rounded-xl border border-slate-200 hover:border-indigo-900 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg bg-gradient-to-br from-indigo-950/85 via-white to-white border border-indigo-200 mb-1.5 flex items-center justify-center text-[10px] font-bold text-amber-600">وشاح ووسام</div>
-                                <span class="text-[11px] font-bold">وشاح كحلي بوسام</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-navy-corner-gold')" class="p-2 rounded-xl border border-slate-200 hover:border-blue-950 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg bg-white border-4 border-blue-950 mb-1.5 flex items-center justify-center text-[10px] font-bold text-blue-950">زوايا رسمية</div>
-                                <span class="text-[11px] font-bold">زوايا كحلية بذهبي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-teal-slate-frame')" class="p-2 rounded-xl border border-slate-200 hover:border-slate-500 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg bg-white border-4 border-teal-700/70 mb-1.5 flex items-center justify-center text-[10px] font-bold text-teal-800">إطار رمادي</div>
-                                <span class="text-[11px] font-bold">أشرطة فيروزية ورمادي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-black-circles-gold')" class="p-2 rounded-xl border border-slate-200 hover:border-slate-900 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg bg-white border-2 border-amber-400 mb-1.5 flex items-center justify-center text-[10px] font-bold text-slate-900">دوائر سوداء</div>
-                                <span class="text-[11px] font-bold">دوائر سوداء وإطار ذهبي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-navy-yellow-wave')" class="p-2 rounded-xl border border-slate-200 hover:border-amber-400 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg bg-slate-900 p-1 mb-1.5"><div class="w-full h-full bg-white rounded flex items-center justify-center text-[10px] font-bold text-slate-900">موجة صفراء</div></div>
-                                <span class="text-[11px] font-bold">كحلي مع موجة صفراء</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-petrol-greek')" class="p-2 rounded-xl border border-slate-200 hover:border-teal-900 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg bg-slate-200 p-1 mb-1.5"><div class="w-full h-full bg-white border border-teal-900 flex items-center justify-center text-[10px] font-bold text-teal-950">زخرفة هندسية</div></div>
-                                <span class="text-[11px] font-bold">زخرفة بترولية هندسية</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-3d-cubes')" class="p-2 rounded-xl border border-slate-200 hover:border-teal-500 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg bg-gradient-to-l from-teal-500/30 via-amber-400/20 to-white border border-blue-800/40 mb-1.5 flex items-center justify-center text-[10px] font-bold text-blue-900">مكعبات 3D</div>
-                                <span class="text-[11px] font-bold">مكعبات ثلاثية الأبعاد</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-navy-chevron-gold')" class="p-2 rounded-xl border border-slate-200 hover:border-amber-500 hover:shadow transition text-center">
-                                <div class="h-12 rounded-lg bg-white border-2 border-amber-400 mb-1.5 flex items-center justify-center text-[10px] font-bold text-slate-900">شيفرون ذهبي</div>
-                                <span class="text-[11px] font-bold">شيفرون كحلي وذهبي</span>
-                            </button>
-                            <button onclick="setTemplate('tpl-kids-joy')" class="col-span-2 p-2 rounded-xl border border-slate-200 hover:border-pink-500 hover:shadow transition text-center">
-                                <div class="h-11 rounded-lg border-4 border-pink-500 bg-gradient-to-l from-pink-50 via-yellow-50 to-blue-50 mb-1 flex items-center justify-center text-xs font-bold text-pink-700">ألوان مبهجة للطلاب والأطفال</div>
-                                <span class="text-[11px] font-bold">قالب الطلاب المبهج</span>
-                            </button>
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-extrabold text-slate-700">قوالب الشهادات الجاهزة (51 قالب)</h3>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">51</span>
                         </div>
+                        <div id="templates-grid" class="grid grid-cols-2 gap-2.5"></div>
                     </div>
                 </div>
 
@@ -619,7 +503,7 @@
 
         <!-- منطقة معاينة الشهادة -->
         <main id="canvas-viewport" class="flex-1 bg-slate-200/80 relative flex items-center justify-center overflow-auto p-4" onclick="if(event.target===this) deselectAll()">
-            <div id="certificate-canvas" class="tpl-royal-gold">
+            <div id="certificate-canvas">
                 <div class="guide-line-v" id="guide-v"></div>
                 <div class="guide-line-h" id="guide-h"></div>
             </div>
@@ -638,6 +522,60 @@
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
 
     <script>
+        const CERTIFICATE_TEMPLATES = [
+            "https://imgg.io/images/2026/12/25/d49ac9769c2f7567d0d842f0cbf0bcd4.jpg",
+            "https://imgg.io/images/2026/12/25/ddbf7c26faa7db098df08c38aab3e4fa.jpg",
+            "https://imgg.io/images/2026/12/25/b34ffd9f6bc6da6de0d4b2ad8f3fa172.jpg",
+            "https://imgg.io/images/2026/12/25/29b95f97c79aafa56690682dba2df947.jpg",
+            "https://imgg.io/images/2026/12/25/efc66b576f9f37fad8fa6f42e275ef65.jpg",
+            "https://imgg.io/images/2026/12/25/7f8675c3e25d9a83481ba63684981b0f.jpg",
+            "https://imgg.io/images/2026/12/25/adc92fadedaf119a8f95989d85c192e3.jpg",
+            "https://imgg.io/images/2026/12/25/14ab2f312802aed7e6db246dc07adcc6.jpg",
+            "https://imgg.io/images/2026/12/25/30d084373b5228c7dd8f01ecafe01f23.jpg",
+            "https://imgg.io/images/2026/12/25/1b39d0b37200e5320991db2c2d567352.jpg",
+            "https://imgg.io/images/2026/12/25/3153f598c3a85c9011246721ea7f193b.jpg",
+            "https://imgg.io/images/2026/12/25/6594a3cbd48d276f6dba8424f83ead3d.jpg",
+            "https://imgg.io/images/2026/12/25/5eb697740c904c95c56fbafb55b907c9.jpg",
+            "https://imgg.io/images/2026/12/25/8f0887a9aa6910615ad2144101336690.jpg",
+            "https://imgg.io/images/2026/12/25/c02208b4d9664d6178a59635124e85c9.jpg",
+            "https://imgg.io/images/2026/12/25/5069402f05510ba532bd6766034e26f6.jpg",
+            "https://imgg.io/images/2026/12/25/ee5473544603f7fca9f0f58940eed7e3.jpg",
+            "https://imgg.io/images/2026/12/25/48ca2db135d99baf1fe4d9ff31b7eadb.jpg",
+            "https://imgg.io/images/2026/12/25/1a23542b2d92adc11fcbb6157ef90ade.jpg",
+            "https://imgg.io/images/2026/12/25/e867e7a011f4ac3d4d919300e36eca33.jpg",
+            "https://imgg.io/images/2026/12/25/74fea8e0106aee43729869d0a4cf90f1.jpg",
+            "https://imgg.io/images/2026/12/25/f0762d8e1a724f3f5747bc0a3e7f61fc.jpg",
+            "https://imgg.io/images/2026/12/25/133e7b5f58b6125b32cb2980a177c942.jpg",
+            "https://imgg.io/images/2026/12/25/545e8c1d6b6792dfd6d4334f16969699.jpg",
+            "https://imgg.io/images/2026/12/25/4324c2fcf9399b0f31b3ce62ffc81ec9.jpg",
+            "https://imgg.io/images/2026/12/25/45df7eeb70711eebf25617aecf82e2c3.jpg",
+            "https://imgg.io/images/2026/12/25/e739017cb6497cd957df8b8bdd54ac88.jpg",
+            "https://imgg.io/images/2026/12/25/2931fbd2d8413613da5a9606b9e373da.jpg",
+            "https://imgg.io/images/2026/12/25/d8fe4ab5f6231462d04d3654b2516f61.jpg",
+            "https://imgg.io/images/2026/12/25/54f9cb9db7c9bd7ddf2e23390aa29ae2.jpg",
+            "https://imgg.io/images/2026/12/25/0f0c198a5543c94890cd17039afa98c0.jpg",
+            "https://imgg.io/images/2026/12/25/c700c7974bc587430709090f56a89a2c.jpg",
+            "https://imgg.io/images/2026/12/25/a714d8362c84c50bf0fc286a273c8431.jpg",
+            "https://imgg.io/images/2026/12/25/1d896258ce2e2d855cc539d5cd949c7d.jpg",
+            "https://imgg.io/images/2026/12/25/07fd142a7cd898af8fbd8799dfe38c15.jpg",
+            "https://imgg.io/images/2026/12/25/60a9cdd54b9841d4bb6931a3a94ed2c2.jpg",
+            "https://imgg.io/images/2026/12/25/3cd3d0058712511cf16ae6e9badbee9b.jpg",
+            "https://imgg.io/images/2026/12/25/0e2369c4850e93b5d254eeedb8cf754e.jpg",
+            "https://imgg.io/images/2026/12/25/90053719d279aba6c694105132867d04.jpg",
+            "https://imgg.io/images/2026/12/25/b116665759462ad675af1651343ea2a6.jpg",
+            "https://imgg.io/images/2026/12/25/d1d4d414ad65b5dd00d27966dffadd09.jpg",
+            "https://imgg.io/images/2026/12/25/45f9d0ce22f6df85e4936d213b3f32eb.jpg",
+            "https://imgg.io/images/2026/12/25/9b6d56a0d7cd71b7f769606869a58958.png",
+            "https://imgg.io/images/2026/12/25/50531b7dadeda6b714db5dc1ffc412fe.jpg",
+            "https://imgg.io/images/2026/12/25/1006595e05881914b4cc7c3093fecd9e.jpg",
+            "https://imgg.io/images/2026/12/25/f7e399c2feb70951ee2f55bbedb17252.jpg",
+            "https://imgg.io/images/2026/12/25/90ce16ae2bef81cbfe4668d0bad35897.jpg",
+            "https://imgg.io/images/2026/12/25/680cbfe457a5f086d990c83b8eb2ce85.jpg",
+            "https://imgg.io/images/2026/12/25/635cade6b04e6cc778cc0b45ab23132e.jpg",
+            "https://imgg.io/images/2026/12/25/4538240b0d31465700fe054720dfcfad.jpg",
+            "https://imgg.io/images/2026/12/25/71e9b6d83ea080990c800c47ef248f4e.jpg"
+        ];
+
         let currentZoom = 0.7;
         let selectedElement = null;
         let elementCounter = 0;
@@ -647,6 +585,7 @@
         let redoStack = [];
         let isRestoringHistory = false;
         let deferredInstallPrompt = null;
+        let activeTemplateIndex = 0;
 
         const canvas = document.getElementById('certificate-canvas');
         const guideV = document.getElementById('guide-v');
@@ -692,7 +631,9 @@
 
         window.onload = function() {
             setupPWAManifest();
+            renderTemplatesGrid();
             autoFitZoom();
+            setTemplateByIndex(0, true);
             applyCategory('students');
             window.addEventListener('resize', autoFitZoom);
             document.addEventListener('keydown', (e) => {
@@ -793,41 +734,32 @@
             if (tabId === 'elements') updateLayersList();
         }
 
-        function setTemplate(tplClass) {
-            canvas.className = tplClass;
-            canvas.style.backgroundImage = '';
-            const oldDeco = document.getElementById('template-decoration');
-            if (oldDeco) oldDeco.remove();
+        function renderTemplatesGrid() {
+            const grid = document.getElementById('templates-grid');
+            if (!grid) return;
+            grid.innerHTML = CERTIFICATE_TEMPLATES.map((url, i) => `
+                <button type="button" onclick="setTemplateByIndex(${i})" data-tpl-idx="${i}" class="tpl-card ${i === activeTemplateIndex ? 'active' : ''} p-1.5 rounded-xl border border-slate-200 hover:border-amber-500 hover:shadow transition text-center bg-white">
+                    <div class="h-14 rounded-lg overflow-hidden bg-slate-100 mb-1 border border-slate-100">
+                        <img src="${url}" alt="قالب ${i + 1}" loading="lazy" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-700">قالب ${i + 1}</span>
+                </button>
+            `).join('');
+        }
 
-            const svgDecos = {
-                'tpl-royal-gold': `<svg viewBox="0 0 1123 794" class="w-full h-full"><path d="M22 22 L140 22 Q60 60 22 140 Z" fill="#d4af37" opacity="0.28"/><path d="M1101 22 L983 22 Q1063 60 1101 140 Z" fill="#d4af37" opacity="0.28"/><path d="M22 772 L140 772 Q60 734 22 654 Z" fill="#d4af37" opacity="0.28"/><path d="M1101 772 L983 772 Q1063 734 1101 654 Z" fill="#d4af37" opacity="0.28"/></svg>`,
-                'tpl-wave-gold': `<svg viewBox="0 0 1123 794" class="w-full h-full"><path d="M0 0 L280 0 Q180 120 80 180 Q30 210 0 280 Z" fill="#0f766e" opacity="0.9"/><path d="M0 0 L230 0 Q150 95 60 150 Q20 180 0 230 Z" fill="#d4af37" opacity="0.85"/><path d="M1123 794 L843 794 Q943 674 1043 614 Q1093 584 1123 514 Z" fill="#0f766e" opacity="0.9"/><path d="M1123 794 L893 794 Q973 699 1063 644 Q1103 614 1123 564 Z" fill="#d4af37" opacity="0.85"/><circle cx="561" cy="700" r="46" fill="#d4af37" opacity="0.25" stroke="#b45309" stroke-width="3"/></svg>`,
-                'tpl-diagonal-maroon': `<svg viewBox="0 0 1123 794" class="w-full h-full"><polygon points="0,0 260,0 0,260" fill="#4c0519"/><polygon points="285,0 305,0 0,305 0,285" fill="#f5c242"/><polygon points="1123,794 863,794 1123,534" fill="#4c0519"/><polygon points="838,794 818,794 1123,489 1123,509" fill="#f5c242"/></svg>`,
-                'tpl-ribbon-blue': `<svg viewBox="0 0 1123 794" class="w-full h-full"><path d="M0 0 L420 0 L0 190 Z" fill="#0d1b4c"/><path d="M0 190 L420 0 L445 0 L0 212 Z" fill="#eab308"/><circle cx="115" cy="145" r="52" fill="#eab308" stroke="#fef08a" stroke-width="4"/><polygon points="95,185 80,265 115,245 150,265 135,185" fill="#ca8a04"/></svg>`,
-                'tpl-geometric-teal': `<svg viewBox="0 0 1123 794" class="w-full h-full"><polygon points="0,0 180,0 0,180" fill="#115e59" opacity="0.85"/><polygon points="180,0 280,0 0,280 0,180" fill="#5eead4" opacity="0.35"/><polygon points="1123,794 943,794 1123,614" fill="#115e59" opacity="0.85"/><polygon points="943,794 843,794 1123,514 1123,614" fill="#5eead4" opacity="0.35"/></svg>`,
-                'tpl-maroon-gold': `<svg viewBox="0 0 1123 794" class="w-full h-full"><rect x="28" y="28" width="1067" height="738" fill="none" stroke="#f5c242" stroke-width="2" stroke-dasharray="12 6"/></svg>`,
-                'tpl-black-gold': `<svg viewBox="0 0 1123 794" class="w-full h-full"><circle cx="1070" cy="70" r="110" fill="#111827" stroke="#d4af37" stroke-width="5"/><circle cx="53" cy="724" r="110" fill="#111827" stroke="#d4af37" stroke-width="5"/></svg>`,
-                'tpl-purple-ribbons': `<svg viewBox="0 0 1123 794" class="w-full h-full"><polygon points="620,0 1123,0 1123,520" fill="#311b6b"/><polygon points="560,0 620,0 1123,520 1123,580" fill="#e5c7a3"/><polygon points="520,0 560,0 1123,580 1123,620" fill="#701a75"/><polygon points="1123,460 760,794 1123,794" fill="#1e1b4b"/><polygon points="1030,420 630,794 760,794 1123,460" fill="#f3e5ab" opacity="0.9"/><circle cx="965" cy="445" r="48" fill="#0b3b75" stroke="#d4af37" stroke-width="6"/><polygon points="948,485 935,548 965,528 995,548 982,485" fill="#0b3b75" stroke="#d4af37" stroke-width="2"/></svg>`,
-                'tpl-navy-diamonds': `<svg viewBox="0 0 1123 794" class="w-full h-full"><rect x="-65" y="120" width="170" height="170" rx="22" transform="rotate(45 20 205)" fill="#161b33"/><rect x="-75" y="420" width="180" height="180" rx="22" transform="rotate(45 15 510)" fill="#facc15"/><rect x="1015" y="120" width="170" height="170" rx="22" transform="rotate(45 1100 205)" fill="#facc15"/><rect x="1015" y="430" width="170" height="170" rx="22" transform="rotate(45 1100 515)" fill="#161b33"/><rect x="-45" y="65" width="150" height="150" rx="20" transform="rotate(45 30 140)" fill="none" stroke="#facc15" stroke-width="8"/><rect x="975" y="65" width="160" height="160" rx="20" transform="rotate(45 1055 145)" fill="none" stroke="#161b33" stroke-width="8"/><circle cx="561" cy="645" r="44" fill="#facc15" stroke="#eab308" stroke-width="6"/><polygon points="542,680 526,752 561,728 596,752 580,680" fill="#fbbf24"/></svg>`,
-                'tpl-navy-sash-seal': `<svg viewBox="0 0 1123 794" class="w-full h-full"><path d="M0 0 L680 0 L0 640 Z" fill="#05083d"/><path d="M620 0 L680 0 L0 640 L0 580 Z" fill="#d4af37"/><line x1="210" y1="0" x2="0" y2="620" stroke="#eab308" stroke-width="18"/><circle cx="185" cy="185" r="88" fill="#facc15" stroke="#ca8a04" stroke-width="6"/><polygon points="150,255 120,385 185,345 250,385 220,255" fill="#a16207"/></svg>`,
-                'tpl-navy-corner-gold': `<svg viewBox="0 0 1123 794" class="w-full h-full"><polygon points="0,630 165,794 0,794" fill="#070a36"/><polygon points="958,0 1123,0 1123,165" fill="#070a36"/><line x1="0" y1="540" x2="255" y2="794" stroke="#070a36" stroke-width="10"/><line x1="868" y1="0" x2="1123" y2="255" stroke="#070a36" stroke-width="10"/><polygon points="958,0 1123,0 1123,165" fill="none" stroke="#eab308" stroke-width="4"/><polygon points="0,630 165,794 0,794" fill="none" stroke="#eab308" stroke-width="4"/><circle cx="90" cy="90" r="46" fill="#070a36" stroke="#eab308" stroke-width="4"/><polygon points="75,130 62,188 90,170 118,188 105,130" fill="#070a36"/></svg>`,
-                'tpl-teal-slate-frame': `<svg viewBox="0 0 1123 794" class="w-full h-full"><rect x="46" y="46" width="1031" height="702" fill="#ffffff" stroke="#d1d5db" stroke-width="16"/><polygon points="0,0 180,0 0,180" fill="#527a7e"/><polygon points="943,0 1123,0 1123,180" fill="#527a7e"/><polygon points="0,614 180,794 0,794" fill="#527a7e"/><polygon points="1123,614 943,794 1123,794" fill="#527a7e"/><circle cx="561" cy="600" r="32" fill="#ffffff" stroke="#527a7e" stroke-width="4"/><polygon points="548,628 538,672 561,656 584,672 574,628" fill="none" stroke="#527a7e" stroke-width="3"/></svg>`,
-                'tpl-black-circles-gold': `<svg viewBox="0 0 1123 794" class="w-full h-full"><rect x="52" y="42" width="1019" height="710" fill="none" stroke="#d4af37" stroke-width="10"/><rect x="72" y="62" width="979" height="670" fill="none" stroke="#facc15" stroke-width="4"/><circle cx="1010" cy="65" r="145" fill="#000000" stroke="#cbd5e1" stroke-width="10"/><circle cx="1110" cy="215" r="135" fill="#000000" stroke="#cbd5e1" stroke-width="10"/><circle cx="110" cy="725" r="145" fill="#000000" stroke="#cbd5e1" stroke-width="10"/><circle cx="15" cy="565" r="135" fill="#000000" stroke="#cbd5e1" stroke-width="10"/></svg>`,
-                'tpl-navy-yellow-wave': `<svg viewBox="0 0 1123 794" class="w-full h-full"><rect x="44" y="44" width="1035" height="706" fill="#ffffff"/><path d="M0 0 L280 0 Q200 100 110 110 Q40 120 0 230 Z" fill="#facc15"/><path d="M1123 794 L843 794 Q923 694 1013 684 Q1083 674 1123 564 Z" fill="#facc15"/><circle cx="135" cy="175" r="56" fill="#f59e0b" stroke="#b45309" stroke-width="5"/><polyline points="1035,65 1065,65 1065,120" fill="none" stroke="#0f172a" stroke-width="3"/><polyline points="88,729 58,729 58,674" fill="none" stroke="#0f172a" stroke-width="3"/></svg>`,
-                'tpl-petrol-greek': `<svg viewBox="0 0 1123 794" class="w-full h-full"><rect x="0" y="0" width="210" height="210" fill="#042f2e"/><rect x="570" y="40" width="510" height="230" fill="#334155"/><rect x="40" y="520" width="520" height="235" fill="#334155"/><rect x="913" y="584" width="210" height="210" fill="#042f2e"/><rect x="78" y="78" width="967" height="638" fill="#ffffff" stroke="#0f766e" stroke-width="4"/><circle cx="561" cy="595" r="42" fill="#334155" stroke="#cbd5e1" stroke-width="4"/><polygon points="542,630 526,695 561,672 596,695 580,630" fill="#334155"/></svg>`,
-                'tpl-3d-cubes': `<svg viewBox="0 0 1123 794" class="w-full h-full"><rect x="70" y="68" width="983" height="658" rx="18" fill="none" stroke="#1e3a8a" stroke-width="4"/><rect x="78" y="76" width="967" height="642" rx="14" fill="none" stroke="#1e3a8a" stroke-width="1.5"/><polygon points="900,0 1123,0 1123,794 790,794" fill="#1e3a8a"/><polygon points="1000,0 1123,0 1123,794 900,794" fill="#0f766e" opacity="0.9"/><polygon points="900,110 1030,145 960,260 830,225" fill="#0d9488" stroke="#1e293b" stroke-width="4"/><polygon points="830,225 960,260 990,390 860,355" fill="#fef3c7" stroke="#1e293b" stroke-width="4"/><polygon points="960,260 1030,145 1060,275 990,390" fill="#1e3a8a" stroke="#1e293b" stroke-width="4"/><circle cx="1050" cy="720" r="110" fill="none" stroke="#fef3c7" stroke-width="6"/></svg>`,
-                'tpl-navy-chevron-gold': `<svg viewBox="0 0 1123 794" class="w-full h-full"><rect x="40" y="40" width="1043" height="714" fill="none" stroke="#eab308" stroke-width="6"/><polygon points="1123,40 760,360 1123,680" fill="#0f172a"/><polygon points="1123,120 845,360 1123,600" fill="#ffffff"/><polygon points="1123,190 925,360 1123,530" fill="#0f172a"/><polygon points="1123,40 760,360 1123,680" fill="none" stroke="#eab308" stroke-width="4"/><polygon points="0,0 190,0 95,95" fill="#0f172a"/><polygon points="0,794 190,794 95,699" fill="#0f172a"/><polygon points="750,794 950,610 1123,794" fill="#0f172a"/></svg>`
-            };
-
-            if (svgDecos[tplClass]) {
-                const deco = document.createElement('div');
-                deco.id = 'template-decoration';
-                deco.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:0;';
-                deco.innerHTML = svgDecos[tplClass];
-                canvas.insertBefore(deco, canvas.firstChild);
-            }
+        function setTemplateByIndex(index, silent = false) {
+            const url = CERTIFICATE_TEMPLATES[index];
+            if (!url) return;
+            activeTemplateIndex = index;
+            canvas.className = '';
+            canvas.style.backgroundImage = `url('${url}')`;
+            canvas.style.backgroundSize = '100% 100%';
+            canvas.style.backgroundPosition = 'center';
+            document.querySelectorAll('.tpl-card').forEach(btn => {
+                btn.classList.toggle('active', Number(btn.dataset.tplIdx) === index);
+            });
             saveHistory();
-            showToast('تم تغيير القالب بنجاح');
+            if (!silent) showToast(`تم تطبيق القالب ${index + 1} بنجاح`);
         }
 
         function uploadCustomTemplate(e) {
@@ -837,8 +769,9 @@
             reader.onload = function(ev) {
                 canvas.className = '';
                 canvas.style.backgroundImage = `url('${ev.target.result}')`;
-                canvas.style.backgroundSize = 'cover';
+                canvas.style.backgroundSize = '100% 100%';
                 canvas.style.backgroundPosition = 'center';
+                document.querySelectorAll('.tpl-card').forEach(btn => btn.classList.remove('active'));
                 saveHistory();
                 showToast('تم رفع القالب المخصص بنجاح!');
             };
@@ -1319,14 +1252,20 @@
             const prevTransform = canvas.style.transform;
             canvas.style.transform = 'scale(1)';
             await new Promise(r => requestAnimationFrame(r));
-            const rendered = await html2canvas(canvas, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-            canvas.style.transform = prevTransform;
-            return rendered;
+            try {
+                return await html2canvas(canvas, { scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' });
+            } catch (err) {
+                showToast('خادم الصورة قد يمنع الحفظ المباشر، استخدم زر "طباعة A4" لحفظ PDF');
+                return null;
+            } finally {
+                canvas.style.transform = prevTransform;
+            }
         }
 
         async function downloadPNG() {
             showToast('جاري تجهيز الصورة...');
             const rendered = await renderCanvasImage();
+            if (!rendered) return;
             const link = document.createElement('a');
             link.download = 'certificate.png';
             link.href = rendered.toDataURL('image/png');
@@ -1342,6 +1281,7 @@
                 applyBatchName();
                 showToast(`جاري تجهيز (${i + 1}/${batchNames.length})...`);
                 const rendered = await renderCanvasImage();
+                if (!rendered) return;
                 const base64 = rendered.toDataURL('image/png').split(',')[1];
                 zip.file(`${i + 1}-${sanitizeFileName(batchNames[i])}.png`, base64, { base64: true });
             }
@@ -1362,6 +1302,7 @@
                 applyBatchName();
                 showToast(`جاري تجهيز PDF (${i + 1}/${batchNames.length})...`);
                 const rendered = await renderCanvasImage();
+                if (!rendered) return;
                 const imgData = rendered.toDataURL('image/jpeg', 0.92);
                 if (i > 0) pdf.addPage('a4', 'landscape');
                 pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210);
