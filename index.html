@@ -59,6 +59,13 @@
             box-sizing: border-box;
             padding: 4px 8px;
             z-index: 10;
+            touch-action: none;
+            will-change: left, top;
+        }
+        .canvas-element.dragging {
+            transition: none !important;
+            opacity: 0.92;
+            cursor: grabbing !important;
         }
         .canvas-element:hover {
             border-color: rgba(59, 130, 246, 0.55);
@@ -68,23 +75,57 @@
             background-color: rgba(37, 99, 235, 0.04);
             z-index: 20;
         }
-        .element-delete-btn {
+        .element-move-handle {
             position: absolute;
-            top: -13px;
-            left: -13px;
-            width: 24px;
-            height: 24px;
+            top: -15px;
+            right: 50%;
+            transform: translateX(50%);
+            width: 26px;
+            height: 22px;
             border-radius: 9999px;
-            background: #ef4444;
+            background: #2563eb;
             color: #ffffff;
             border: 2px solid #ffffff;
             display: none;
             align-items: center;
             justify-content: center;
             font-size: 11px;
+            cursor: grab;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            z-index: 55;
+            touch-action: none;
+        }
+        .element-move-handle:active {
+            cursor: grabbing;
+        }
+        .canvas-element.selected .element-move-handle {
+            display: flex;
+        }
+        .element-delete-btn {
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            width: 28px;
+            height: 28px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #f43f5e, #dc2626);
+            color: #ffffff;
+            border: 2.5px solid #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
             cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-            z-index: 50;
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            z-index: 60;
+        }
+        .element-delete-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 14px rgba(220, 38, 38, 0.5);
+        }
+        .element-delete-btn:active {
+            transform: scale(0.95);
         }
         .canvas-element:hover .element-delete-btn,
         .canvas-element.selected .element-delete-btn {
@@ -210,7 +251,7 @@
                 z-index: 0 !important;
             }
             .canvas-element { border: none !important; background: transparent !important; }
-            .resize-handle, .text-resize-handle, .element-delete-btn, .guide-line-v, .guide-line-h { display: none !important; }
+            .resize-handle, .text-resize-handle, .element-delete-btn, .element-move-handle, .guide-line-v, .guide-line-h { display: none !important; }
         }
         @media (max-width: 767px) {
             body { overflow-y: auto; }
@@ -221,7 +262,7 @@
                 border-left: none !important;
                 border-top: 1px solid #e2e8f0;
             }
-            .element-delete-btn { width: 28px; height: 28px; font-size: 13px; }
+            .element-delete-btn { width: 32px; height: 32px; font-size: 13px; top: -16px; left: -16px; }
         }
     </style>
 </head>
@@ -859,10 +900,19 @@
 
             el.appendChild(content);
             addTextResizeHandles(el);
+            addMoveHandle(el);
             addDeleteButton(el);
             canvas.appendChild(el);
             attachElementEvents(el);
             return el;
+        }
+
+        function addMoveHandle(el) {
+            const moveBtn = document.createElement('div');
+            moveBtn.className = 'element-move-handle';
+            moveBtn.title = 'اسحب لتحريك النص';
+            moveBtn.innerHTML = '<i class="fa-solid fa-up-down-left-right"></i>';
+            el.appendChild(moveBtn);
         }
 
         function bindTextResizeHandle(el, h, dir) {
@@ -1024,21 +1074,30 @@
             const startY = ev.clientY;
             const startLeft = el.offsetLeft;
             const startTop = el.offsetTop;
+            let rafId = null;
+            let latestPt = null;
+            let moved = false;
 
-            function onMove(moveEv) {
-                const pt = isTouch ? moveEv.touches[0] : moveEv;
-                const dx = (pt.clientX - startX) / currentZoom;
-                const dy = (pt.clientY - startY) / currentZoom;
+            el.classList.add('dragging');
+
+            function updatePosition() {
+                rafId = null;
+                if (!latestPt) return;
+                const dx = (latestPt.clientX - startX) / currentZoom;
+                const dy = (latestPt.clientY - startY) / currentZoom;
+
+                if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+
                 let newLeftPct = ((startLeft + dx) / canvas.offsetWidth) * 100;
                 let newTopPct = ((startTop + dy) / canvas.offsetHeight) * 100;
 
-                if (Math.abs(newLeftPct - 50) < 1.2) {
+                if (Math.abs(newLeftPct - 50) < 0.8) {
                     newLeftPct = 50;
                     guideV.style.display = 'block';
                 } else {
                     guideV.style.display = 'none';
                 }
-                if (Math.abs(newTopPct - 50) < 1.2) {
+                if (Math.abs(newTopPct - 50) < 0.8) {
                     newTopPct = 50;
                     guideH.style.display = 'block';
                 } else {
@@ -1049,15 +1108,23 @@
                 el.style.top = newTopPct + '%';
             }
 
+            function onMove(moveEv) {
+                if (isTouch) moveEv.preventDefault();
+                latestPt = isTouch ? moveEv.touches[0] : moveEv;
+                if (!rafId) rafId = requestAnimationFrame(updatePosition);
+            }
+
             function onUp() {
+                if (rafId) cancelAnimationFrame(rafId);
+                el.classList.remove('dragging');
                 guideV.style.display = 'none';
                 guideH.style.display = 'none';
                 document.removeEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
                 document.removeEventListener(isTouch ? 'touchend' : 'mouseup', onUp);
-                saveHistory();
+                if (moved) saveHistory();
             }
 
-            document.addEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
+            document.addEventListener(isTouch ? 'touchmove' : 'mousemove', onMove, { passive: false });
             document.addEventListener(isTouch ? 'touchend' : 'mouseup', onUp);
         }
 
@@ -1101,12 +1168,34 @@
 
         function attachElementEvents(el) {
             el.addEventListener('mousedown', (e) => {
-                if (e.target.classList.contains('resize-handle') || e.target.classList.contains('text-resize-handle') || e.target.closest('.element-delete-btn') || e.target.isContentEditable) return;
+                if (e.target.classList.contains('resize-handle') || e.target.classList.contains('text-resize-handle') || e.target.closest('.element-delete-btn')) return;
+                if (e.target.isContentEditable && document.activeElement === e.target) return;
                 selectElement(el);
-                startDrag(e, el);
+                if (!e.target.isContentEditable || e.target.closest('.element-move-handle')) {
+                    startDrag(e, el);
+                } else {
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    const onFirstMove = (mv) => {
+                        if (Math.hypot(mv.clientX - startX, mv.clientY - startY) > 4) {
+                            document.removeEventListener('mousemove', onFirstMove);
+                            document.removeEventListener('mouseup', onFirstUp);
+                            window.getSelection()?.removeAllRanges();
+                            e.target.blur();
+                            startDrag(e, el);
+                        }
+                    };
+                    const onFirstUp = () => {
+                        document.removeEventListener('mousemove', onFirstMove);
+                        document.removeEventListener('mouseup', onFirstUp);
+                    };
+                    document.addEventListener('mousemove', onFirstMove);
+                    document.addEventListener('mouseup', onFirstUp);
+                }
             });
             el.addEventListener('touchstart', (e) => {
-                if (e.target.classList.contains('resize-handle') || e.target.classList.contains('text-resize-handle') || e.target.closest('.element-delete-btn') || e.target.isContentEditable) return;
+                if (e.target.classList.contains('resize-handle') || e.target.classList.contains('text-resize-handle') || e.target.closest('.element-delete-btn')) return;
+                if (e.target.isContentEditable && document.activeElement === e.target) return;
                 selectElement(el);
                 startDrag(e.touches[0], el, true);
             }, { passive: true });
