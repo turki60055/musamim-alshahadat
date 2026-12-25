@@ -191,9 +191,23 @@
                 height: 210mm !important;
                 min-width: 297mm !important;
                 min-height: 210mm !important;
-                transform: scale(1) !important;
+                max-width: 297mm !important;
+                max-height: 210mm !important;
+                transform: none !important;
                 box-shadow: none !important;
                 margin: 0 !important;
+                padding: 0 !important;
+                overflow: hidden !important;
+            }
+            #canvas-bg-img {
+                position: absolute !important;
+                inset: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: fill !important;
+                display: block !important;
+                visibility: visible !important;
+                z-index: 0 !important;
             }
             .canvas-element { border: none !important; background: transparent !important; }
             .resize-handle, .text-resize-handle, .element-delete-btn, .guide-line-v, .guide-line-h { display: none !important; }
@@ -1411,9 +1425,8 @@
             const pagesHtml = batchNames.map(name => {
                 const clone = canvas.cloneNode(true);
                 clone.removeAttribute('id');
-                clone.style.transform = 'none';
-                clone.style.boxShadow = 'none';
-                clone.style.margin = '0';
+                clone.className = 'cert-print-sheet';
+                clone.style.cssText = 'position:relative;width:297mm;height:210mm;min-width:297mm;min-height:210mm;background:#ffffff;overflow:hidden;margin:0;padding:0;transform:none;box-shadow:none;';
                 const nameEl = clone.querySelector('[data-role="recipient-name"] div[contenteditable]');
                 if (nameEl) nameEl.innerText = name;
                 clone.querySelectorAll('.resize-handle, .text-resize-handle, .element-delete-btn, .guide-line-v, .guide-line-h').forEach(el => el.remove());
@@ -1423,7 +1436,11 @@
                     el.style.background = 'transparent';
                 });
                 const cloneBg = clone.querySelector('#canvas-bg-img');
-                if (cloneBg) cloneBg.removeAttribute('id');
+                if (cloneBg) {
+                    cloneBg.removeAttribute('id');
+                    cloneBg.removeAttribute('crossorigin');
+                    cloneBg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;z-index:0;';
+                }
                 return `<div class="print-page">${clone.outerHTML}</div>`;
             }).join('\n');
 
@@ -1456,12 +1473,15 @@
             break-after: page;
         }
         .print-page:last-child { page-break-after: auto; break-after: auto; }
-        .print-page > div {
-            width: 1123px !important;
-            height: 794px !important;
-            transform: scale(1) !important;
+        .cert-print-sheet {
+            width: 297mm !important;
+            height: 210mm !important;
             position: relative !important;
             overflow: hidden !important;
+        }
+        .canvas-element {
+            position: absolute !important;
+            z-index: 10 !important;
         }
         @media print {
             body { background: #ffffff; }
@@ -1475,7 +1495,7 @@
         window.onload = function() {
             const imgs = Array.from(document.images);
             Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })))
-                .then(() => setTimeout(() => window.print(), 400));
+                .then(() => setTimeout(() => window.print(), 500));
         };
     <\/script>
 </body>
