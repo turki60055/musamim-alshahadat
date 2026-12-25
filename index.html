@@ -507,11 +507,8 @@
                         <button onclick="downloadAllBatchZIP()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
                             <i class="fa-solid fa-file-zipper"></i> تحميل جميع الشهادات (ملف ZIP)
                         </button>
-                        <button onclick="downloadAllBatchPDF()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
-                            <i class="fa-solid fa-file-pdf"></i> تحميل جميع الشهادات (ملف PDF واحد)
-                        </button>
-                        <button onclick="printAllBatchPDF()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
-                            <i class="fa-solid fa-print"></i> طباعة/حفظ جميع الشهادات كـ PDF (الأكثر ضماناً)
+                        <button onclick="printAllBatchPDF()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
+                            <i class="fa-solid fa-file-pdf"></i> تحميل / حفظ جميع الشهادات (PDF مع القالب)
                         </button>
                     </div>
                 </div>
@@ -1319,13 +1316,12 @@
             try {
                 if (originalSrc && !originalSrc.startsWith('data:')) {
                     const dataUrl = await loadImageAsDataUrl(originalSrc);
-                    if (dataUrl && dataUrl.startsWith('data:')) {
-                        canvasBgImg.removeAttribute('crossorigin');
-                        canvasBgImg.src = dataUrl;
-                    } else {
-                        canvasBgImg.removeAttribute('crossorigin');
-                        canvasBgImg.src = originalSrc;
+                    if (!dataUrl || !dataUrl.startsWith('data:')) {
+                        showToast('خادم القالب يمنع تصدير الصورة مباشرة (CORS) — استخدم زر "حفظ كـ PDF مع القالب" أو "طباعة A4"');
+                        return null;
                     }
+                    canvasBgImg.removeAttribute('crossorigin');
+                    canvasBgImg.src = dataUrl;
                 }
                 await waitForImageLoad(canvasBgImg);
                 await new Promise(r => requestAnimationFrame(r));
@@ -1333,14 +1329,13 @@
                 const rendered = await html2canvas(canvas, {
                     scale: 2,
                     useCORS: true,
-                    allowTaint: true,
+                    allowTaint: false,
                     backgroundColor: '#ffffff'
                 });
-                // اختبار ما إذا كان الكانفس ملوثاً بقيود CORS قبل الإرجاع
                 rendered.toDataURL('image/png');
                 return rendered;
             } catch (err) {
-                showToast('قيود CORS في خادم الصورة منعت التصدير المباشر. استخدم زر "طباعة/حفظ جميع الشهادات كـ PDF (الأكثر ضماناً)"');
+                showToast('تعذّر تضمين القالب في الصورة بسبب CORS — استخدم زر "حفظ كـ PDF مع القالب" أو "طباعة A4"');
                 return null;
             } finally {
                 if (originalSrc && canvasBgImg.getAttribute('src') !== originalSrc) {
