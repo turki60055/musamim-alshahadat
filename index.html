@@ -557,7 +557,7 @@
         </aside>
 
         <!-- منطقة معاينة الشهادة -->
-        <main id="canvas-viewport" class="flex-1 bg-slate-200/80 relative flex items-center justify-center overflow-auto p-4" onclick="if(event.target===this) deselectAll()">
+        <main id="canvas-viewport" class="flex-1 bg-slate-200/80 relative flex items-center justify-center overflow-auto p-4" onclick="if(event.target===this || event.target.id==='certificate-canvas' || event.target.id==='canvas-bg-img') deselectAll()">
             <div id="certificate-canvas">
                 <img id="canvas-bg-img" alt="خلفية الشهادة" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; z-index: 0;">
                 <div class="guide-line-v" id="guide-v"></div>
@@ -701,6 +701,16 @@
             setTemplateByIndex(0, true);
             applyCategory('students');
             window.addEventListener('resize', autoFitZoom);
+
+            // إلغاء التحديد عند الضغط في أي مكان فارغ داخل الشهادة أو خارجها
+            canvas.addEventListener('mousedown', (e) => {
+                if (e.target === canvas || e.target === canvasBgImg) {
+                    if (document.activeElement && document.activeElement.isContentEditable) {
+                        document.activeElement.blur();
+                    }
+                    deselectAll();
+                }
+            });
             document.addEventListener('keydown', (e) => {
                 const active = document.activeElement;
                 const isTyping = active && (active.isContentEditable || active.tagName === 'TEXTAREA' || active.tagName === 'INPUT' || active.tagName === 'SELECT');
