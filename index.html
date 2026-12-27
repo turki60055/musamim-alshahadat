@@ -251,7 +251,11 @@
                 z-index: 0 !important;
             }
             .canvas-element { border: none !important; background: transparent !important; }
-            .resize-handle, .text-resize-handle, .element-delete-btn, .element-move-handle, .guide-line-v, .guide-line-h { display: none !important; }
+            .resize-handle, .text-resize-handle, .element-delete-btn, .element-move-handle, .guide-line-v, .guide-line-h {
+                display: none !important;
+                visibility: hidden !important;
+                opacity: 0 !important;
+            }
         }
         @media (max-width: 767px) {
             body { overflow-y: auto; }
@@ -1530,7 +1534,7 @@
                 clone.style.cssText = 'position:relative;width:297mm;height:210mm;min-width:297mm;min-height:210mm;background:#ffffff;overflow:hidden;margin:0;padding:0;transform:none;box-shadow:none;';
                 const nameEl = clone.querySelector('[data-role="recipient-name"] div[contenteditable]');
                 if (nameEl) nameEl.innerText = name;
-                clone.querySelectorAll('.resize-handle, .text-resize-handle, .element-delete-btn, .guide-line-v, .guide-line-h').forEach(el => el.remove());
+                clone.querySelectorAll('.resize-handle, .text-resize-handle, .element-delete-btn, .element-move-handle, .guide-line-v, .guide-line-h').forEach(el => el.remove());
                 clone.querySelectorAll('.canvas-element').forEach(el => {
                     el.classList.remove('selected');
                     el.style.border = 'none';
